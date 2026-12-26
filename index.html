@@ -1,0 +1,2739 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="cyber">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Морзов Трансивър Pro v2</title>
+  <meta name="description" content="Пълен морзов трансивър (Кирилица и Латиница): звук, строб, фенерче, Straight/Iambic ключ, микрофон/камера/аудио файл декодер, Кох тренажор, шифър и Q-кодове." />
+  <meta name="theme-color" content="#0b1120" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Морз Pro" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #111827;
+      --card: #151f33;
+      --card-2: #1c2942;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --purple: #a78bfa;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --nav-h: 66px;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="tactical"] {
+      --bg: #07100c;
+      --bg-elev: #0c1913;
+      --card: #10231b;
+      --card-2: #163025;
+      --border: rgba(52, 211, 153, 0.18);
+      --text: #ecfdf5;
+      --muted: #86b3a0;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.18);
+    }
+
+    [data-theme="amber"] {
+      --bg: #120d07;
+      --bg-elev: #1b130a;
+      --card: #24190e;
+      --card-2: #302213;
+      --border: rgba(251, 191, 36, 0.2);
+      --text: #fef3c7;
+      --muted: #c4a47c;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --amber: #fb923c;
+      --amber-soft: rgba(251, 146, 60, 0.18);
+      --green: #84cc16;
+      --green-soft: rgba(132, 204, 22, 0.16);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body { padding-bottom: calc(var(--nav-h) + 20px); }
+    @media (min-width: 860px) {
+      body { padding-bottom: 32px; }
+    }
+
+    .app-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 14px 24px;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(145deg, var(--card), var(--bg-elev));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .led-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      transition: all 0.12s;
+      flex-shrink: 0;
+    }
+    .led-dot.tx {
+      background: var(--amber);
+      box-shadow: 0 0 16px var(--amber), 0 0 28px var(--amber);
+      transform: scale(1.25);
+    }
+    .led-dot.rx {
+      background: var(--accent);
+      box-shadow: 0 0 16px var(--accent);
+    }
+    .brand h1 {
+      margin: 0; font-size: 1.05rem; letter-spacing: 0.4px; font-weight: 800;
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    }
+    .badge-pro {
+      font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid var(--amber); color: var(--amber); background: var(--amber-soft);
+    }
+    .top-actions {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .status-pill {
+      font-size: 0.72rem; padding: 4px 9px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--muted);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .status-pill.ok { color: var(--green); border-color: rgba(16,185,129,0.35); }
+    .status-pill.offline { color: var(--amber); border-color: rgba(245,158,11,0.35); }
+
+    .sos-mini-btn {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #fff; border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px; padding: 5px 11px; font-weight: 800; font-size: 0.76rem;
+      cursor: pointer; letter-spacing: 0.6px;
+      box-shadow: 0 0 12px rgba(239,68,68,0.35);
+    }
+    .sos-mini-btn:active { transform: scale(0.96); }
+
+    .alpha-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 10px; flex-wrap: wrap;
+    }
+    .segmented {
+      display: inline-flex; background: var(--bg); padding: 3px;
+      border-radius: 999px; border: 1px solid var(--border);
+    }
+    .segmented button {
+      border: none; background: transparent; color: var(--muted);
+      padding: 6px 13px; border-radius: 999px; font-weight: 700; font-size: 0.82rem;
+      cursor: pointer; transition: all 0.18s;
+    }
+    .segmented button.active {
+      background: var(--amber); color: #0b1120;
+      box-shadow: 0 2px 10px rgba(245,158,11,0.3);
+    }
+
+    /* Navigation */
+    .nav-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; height: var(--nav-h);
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      z-index: 90; padding: 4px 4px env(safe-area-inset-bottom);
+    }
+    [data-theme="tactical"] .nav-bar { background: rgba(7, 16, 12, 0.94); }
+    [data-theme="amber"] .nav-bar { background: rgba(18, 13, 7, 0.94); }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; font-size: 0.69rem; font-weight: 700; cursor: pointer;
+      border-radius: 12px; transition: all 0.15s; padding: 4px 2px;
+    }
+    .nav-btn .ico { font-size: 1.18rem; line-height: 1; }
+    .nav-btn.active {
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+    @media (min-width: 860px) {
+      .nav-bar {
+        position: static; height: auto; border-top: none;
+        border: 1px solid var(--border); border-radius: var(--radius);
+        margin-bottom: 14px; padding: 6px; gap: 6px;
+        background: var(--card);
+      }
+      .nav-btn { flex-direction: row; gap: 8px; padding: 10px 12px; font-size: 0.86rem; }
+    }
+
+    /* Sections & Cards */
+    .tab-panel { display: none; animation: fadeIn 0.18s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 0.78rem; font-weight: 800; letter-spacing: 0.9px;
+      text-transform: uppercase; color: var(--muted);
+      margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    /* Form Controls */
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; font-size: 0.96rem; font-family: var(--font-sans);
+      outline: none; transition: border-color 0.15s;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+    textarea.mono { font-family: var(--font-mono); font-size: 1.05rem; letter-spacing: 1.2px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 9px 14px; border-radius: 12px; font-weight: 700; font-size: 0.86rem;
+      cursor: pointer; transition: all 0.15s; user-select: none;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: var(--accent); color: #06101c; border-color: transparent; }
+    .btn.amber { background: var(--amber); color: #0b1120; border-color: transparent; }
+    .btn.green { background: var(--green); color: #052014; border-color: transparent; }
+    .btn.red { background: var(--red); color: #fff; border-color: transparent; }
+    .btn.ghost { background: transparent; }
+    .btn.sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 10px; }
+    .btn.block { width: 100%; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .chip:hover, .chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .toggle-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 11px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--bg);
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; user-select: none;
+    }
+    .toggle-pill input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+    .toggle-pill.on { border-color: var(--accent); background: var(--accent-soft); }
+
+    .range-group { display: flex; flex-direction: column; gap: 4px; }
+    .range-head { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .range-head strong { color: var(--amber); font-family: var(--font-mono); }
+    input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
+
+    /* Live TX Ribbon */
+    .tx-ribbon {
+      min-height: 44px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 12px; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 6px; font-family: var(--font-mono);
+    }
+    .tx-char {
+      padding: 2px 6px; border-radius: 6px; font-size: 0.9rem; color: var(--muted);
+      transition: all 0.1s;
+    }
+    .tx-char.active {
+      background: var(--amber); color: #0b1120; font-weight: 800; transform: scale(1.12);
+    }
+    .tx-char.done { color: var(--green); }
+
+    .progress-bar {
+      height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--amber));
+      transition: width 0.12s linear;
+    }
+
+    /* Lamp indicator */
+    .lamp-box {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      padding: 10px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+    }
+    .signal-lamp {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #1e293b; border: 2px solid var(--border);
+      transition: all 0.05s;
+    }
+    .signal-lamp.lit {
+      background: var(--amber);
+      box-shadow: 0 0 24px var(--amber), 0 0 44px var(--amber);
+      border-color: #fff;
+    }
+
+    /* Strobe overlay */
+    #strobeOverlay {
+      position: fixed; inset: 0; z-index: 9999; display: none;
+      align-items: center; justify-content: center; flex-direction: column;
+      background: #000; color: #fff; text-align: center; padding: 24px;
+    }
+    #strobeOverlay.active { display: flex; }
+    #strobeOverlay .strobe-label {
+      font-size: 2.2rem; font-weight: 900; letter-spacing: 3px;
+      background: rgba(0,0,0,0.55); padding: 12px 24px; border-radius: 16px;
+      margin-bottom: 18px; font-family: var(--font-mono);
+    }
+
+    /* Keyer pads */
+    .key-pad-straight {
+      width: 100%; min-height: 170px; border-radius: 22px;
+      background: radial-gradient(circle at 50% 35%, var(--card-2), var(--bg));
+      border: 2px solid var(--accent);
+      color: var(--text); font-size: 1.15rem; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      cursor: pointer; user-select: none; touch-action: none;
+      box-shadow: inset 0 0 30px rgba(56,189,248,0.12), var(--shadow);
+      transition: transform 0.05s, background 0.05s, box-shadow 0.05s;
+    }
+    .key-pad-straight.pressed {
+      transform: scale(0.985);
+      background: radial-gradient(circle at 50% 50%, var(--amber-soft), var(--card));
+      border-color: var(--amber);
+      box-shadow: 0 0 32px rgba(245,158,11,0.4);
+    }
+    .paddle-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .paddle-btn {
+      min-height: 160px; border-radius: 20px; border: 2px solid var(--border);
+      background: var(--bg); color: var(--text); font-weight: 900; font-size: 1.2rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; user-select: none; touch-action: none;
+    }
+    .paddle-btn.dit { border-color: var(--accent); }
+    .paddle-btn.dah { border-color: var(--amber); }
+    .paddle-btn.pressed { transform: scale(0.97); filter: brightness(1.25); background: var(--card-2); }
+
+    .rhythm-bar {
+      height: 12px; background: var(--bg); border-radius: 999px; overflow: hidden;
+      border: 1px solid var(--border); position: relative; margin: 10px 0;
+    }
+    .rhythm-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.03s linear; }
+    .rhythm-fill.dash { background: var(--amber); }
+    .rhythm-mark { position: absolute; top: 0; bottom: 0; left: 33%; width: 2px; background: rgba(255,255,255,0.5); }
+
+    /* RX Visualizer */
+    .rx-stage {
+      position: relative; background: #050914; border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; height: 195px; margin: 10px 0;
+    }
+    .rx-stage canvas, .rx-stage video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .rx-stage video { display: none; }
+    .rx-reticle {
+      position: absolute; top: 50%; left: 50%; width: 54px; height: 54px;
+      transform: translate(-50%, -50%); border: 2px dashed var(--amber);
+      border-radius: 12px; pointer-events: none; display: none;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.28);
+    }
+    .rx-hud {
+      position: absolute; top: 8px; left: 8px; right: 8px;
+      display: flex; justify-content: space-between; pointer-events: none;
+    }
+    .rx-badge {
+      background: rgba(11,17,32,0.82); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .alert-box {
+      padding: 11px 13px; border-radius: 12px; font-size: 0.85rem; line-height: 1.45;
+      margin: 10px 0; border: 1px solid var(--border);
+    }
+    .alert-box.warn { background: var(--amber-soft); border-color: rgba(245,158,11,0.45); color: #fde68a; }
+    .alert-box.err { background: var(--red-soft); border-color: rgba(239,68,68,0.45); color: #fecaca; }
+    .alert-box.ok { background: var(--green-soft); border-color: rgba(16,185,129,0.45); color: #a7f3d0; }
+
+    /* Koch & Reference Grids */
+    .koch-chars {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+    }
+    .koch-pill {
+      padding: 6px 10px; border-radius: 10px; background: var(--bg);
+      border: 1px solid var(--border); font-family: var(--font-mono);
+      font-size: 0.84rem; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .koch-pill.new { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+    .koch-pill span.code { color: var(--accent); font-weight: 700; }
+
+    .ref-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 8px;
+    }
+    .ref-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 8px; text-align: center; cursor: pointer; transition: all 0.14s;
+    }
+    .ref-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .ref-card .ch { font-size: 1.35rem; font-weight: 900; color: var(--text); }
+    .ref-card .mc { font-family: var(--font-mono); color: var(--amber); font-size: 1.05rem; font-weight: 800; margin: 3px 0; letter-spacing: 1.5px; }
+    .ref-card .ph { font-size: 0.68rem; color: var(--muted); }
+
+    .quiz-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    .quiz-opt {
+      padding: 16px; border-radius: 14px; background: var(--bg); border: 2px solid var(--border);
+      color: var(--text); font-size: 1.3rem; font-weight: 900; cursor: pointer;
+    }
+    .quiz-opt.correct { border-color: var(--green); background: var(--green-soft); }
+    .quiz-opt.wrong { border-color: var(--red); background: var(--red-soft); }
+
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+    .history-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+      padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .history-meta { font-size: 0.72rem; color: var(--muted); }
+    .history-txt { font-weight: 700; font-size: 0.9rem; word-break: break-word; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+    .stat-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .stat-val { font-size: 1.5rem; font-weight: 900; color: var(--accent); font-family: var(--font-mono); }
+    .stat-lbl { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+
+    details.guide {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    }
+    details.guide summary { cursor: pointer; font-weight: 800; color: var(--accent); }
+    details.guide p, details.guide li { font-size: 0.86rem; color: var(--muted); line-height: 1.5; }
+
+    /* Toast */
+    #toast {
+      position: fixed; left: 50%; bottom: calc(var(--nav-h) + 16px);
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; border: 1px solid var(--accent);
+      padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all 0.22s; z-index: 1000;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="app-wrap">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="led-dot" id="globalLed"></span>
+        <h1>МОРЗОВ ТРАНСИВЪР <span class="badge-pro">PRO v2</span></h1>
+      </div>
+      <div class="top-actions">
+        <span class="status-pill ok" id="pwaStatus">● Онлайн</span>
+        <button class="btn sm primary hidden" id="installPwaBtn">⬇ Инсталирай</button>
+        <button class="sos-mini-btn" id="panicSosBtn" title="Незабавен авариен SOS сигнал">🚨 SOS</button>
+      </div>
+    </div>
+    <div class="alpha-bar">
+      <div class="segmented" role="tablist" aria-label="Азбука">
+        <button id="alphaLatin" class="active" onclick="setAlphabet('latin')">Латиница (ITU)</button>
+        <button id="alphaCyrillic" onclick="setAlphabet('cyrillic')">Кирилица (БГ)</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn sm ghost" onclick="cycleTheme()" id="themeQuickBtn" title="Смени цветовата тема">🎨 Тема</button>
+        <span class="status-pill" id="wpmQuickBadge">18 WPM · 650 Hz</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION (Top on Desktop, Bottom on Mobile) -->
+  <nav class="nav-bar" aria-label="Основна навигация">
+    <button class="nav-btn active" data-tab="tx" onclick="switchTab('tx')"><span class="ico">📡</span><span>Преводач</span></button>
+    <button class="nav-btn" data-tab="keyer" onclick="switchTab('keyer')"><span class="ico">🎛️</span><span>Ключ</span></button>
+    <button class="nav-btn" data-tab="rx" onclick="switchTab('rx')"><span class="ico">🎙️</span><span>Приемане</span></button>
+    <button class="nav-btn" data-tab="koch" onclick="switchTab('koch')"><span class="ico">🎓</span><span>Тренажор</span></button>
+    <button class="nav-btn" data-tab="ref" onclick="switchTab('ref')"><span class="ico">📘</span><span>Справочник</span></button>
+  </nav>
+
+  <!-- ==================== TAB 1: TRANSLATOR & TX ==================== -->
+  <section id="tab-tx" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">
+        <span>Двупосочен преводач</span>
+        <div class="btn-row">
+          <button class="btn sm ghost" onclick="detectAndSwitchAlphabet()">✨ Авто-азбука</button>
+          <button class="btn sm ghost" onclick="clearTx()">✕ Изчисти</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="txText" style="font-size:0.78rem;color:var(--muted);font-weight:700;display:block;margin-bottom:5px;">ТЕКСТ</label>
+          <textarea id="txText" rows="3" placeholder="Напиши съобщение (напр. SOS, ZDRAVEI или ПРИВЕТ)..."></textarea>
+        </div>
+        <div>
+          <label for="txMorse" style="font-size:0.78rem;color:var(--muted);font-weight:700;display:block;margin-bottom:5px;">МОРЗОВ КОД (. - /)</label>
+          <textarea id="txMorse" rows="3" class="mono" placeholder="... --- ..."></textarea>
+        </div>
+      </div>
+
+      <!-- Quick Q-Codes -->
+      <div class="chip-row" style="margin-top:10px;">
+        <span style="font-size:0.75rem;color:var(--muted);align-self:center;font-weight:700;">Бързи:</span>
+        <button class="chip" onclick="insertPreset('SOS')">SOS</button>
+        <button class="chip" onclick="insertPreset('CQ CQ DE LZ')">CQ</button>
+        <button class="chip" onclick="insertPreset('73')">73</button>
+        <button class="chip" onclick="insertPreset('88')">88</button>
+        <button class="chip" onclick="insertPreset('QTH')">QTH</button>
+        <button class="chip" onclick="insertPreset('ROGER')">ROGER</button>
+        <button class="chip" onclick="insertPreset('QSL')">QSL</button>
+        <button class="chip" onclick="insertPreset('OK')">OK</button>
+      </div>
+
+      <!-- Secret Cipher & Share -->
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+        <div class="btn-row">
+          <label class="toggle-pill" id="cipherToggleWrap">
+            <input type="checkbox" id="cipherEnable" onchange="toggleCipherUI()" />
+            🔐 Цезаров шифър
+          </label>
+          <div id="cipherControls" class="btn-row hidden">
+            <span style="font-size:0.78rem;color:var(--muted);">Ключ:</span>
+            <input type="number" id="cipherShift" min="1" max="25" value="3" style="width:64px;padding:5px 8px;font-size:0.84rem;" />
+            <button class="btn sm primary" onclick="applyCaesar(1)">Шифрирай</button>
+            <button class="btn sm amber" onclick="applyCaesar(-1)">Дешифрирай</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn sm" onclick="copyText(document.getElementById('txMorse').value, 'Морзовият код е копиран')">📋 Копирай морз</button>
+          <button class="btn sm" onclick="shareSecretLink()">🔗 Сподели линк</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transmit Panel -->
+    <div class="card">
+      <div class="card-title">
+        <span>Изпращане (TX) и Настройки</span>
+        <span id="txEta" style="font-family:var(--font-mono);color:var(--accent);">0.0 сек</span>
+      </div>
+
+      <!-- Visual Ribbon & Lamp -->
+      <div class="lamp-box" style="margin-bottom:10px;">
+        <div class="signal-lamp" id="txLamp"></div>
+        <div style="flex:1;min-width:0;">
+          <div class="tx-ribbon" id="txRibbon"><span style="color:var(--muted);font-size:0.82rem;">Готов за предаване...</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="txProgress"></div></div>
+        </div>
+      </div>
+
+      <!-- Output channels -->
+      <div class="btn-row" style="margin-bottom:12px;">
+        <label class="toggle-pill on"><input type="checkbox" id="outSound" checked onchange="syncTogglePill(this)" /> 🔊 Звук</label>
+        <label class="toggle-pill on"><input type="checkbox" id="outLight" checked onchange="syncTogglePill(this)" /> 💡 Лампа</label>
+        <label class="toggle-pill"><input type="checkbox" id="outStrobe" onchange="syncTogglePill(this)" /> 📱 Строб</label>
+        <label class="toggle-pill"><input type="checkbox" id="outTorch" onchange="syncTogglePill(this)" /> 🔦 Фенерче</label>
+        <label class="toggle-pill"><input type="checkbox" id="outVibe" onchange="syncTogglePill(this)" /> 📳 Вибрация</label>
+        <label class="toggle-pill"><input type="checkbox" id="outLoop" onchange="syncTogglePill(this)" /> 🔁 Повторение (Маяк)</label>
+      </div>
+
+      <!-- Main TX Actions -->
+      <div class="btn-row" style="margin-bottom:14px;">
+        <button class="btn green" id="txPlayBtn" onclick="toggleTransmit()" style="flex:1;min-width:150px;padding:12px 16px;font-size:0.96rem;">▶ ИЗПРАТИ СИГНАЛ</button>
+        <button class="btn" onclick="exportWav()">💾 Изтегли .WAV</button>
+      </div>
+
+      <!-- Sliders -->
+      <div class="grid-3">
+        <div class="range-group">
+          <div class="range-head"><span>Скорост (WPM)</span><strong id="lblWpm">18</strong></div>
+          <input type="range" id="rngWpm" min="5" max="35" value="18" oninput="updateAudioParams()" />
+        </div>
+        <div class="range-group">
+          <div class="range-head"><span>Честота (Hz)</span><strong id="lblFreq">650 Hz</strong></div>
+          <input type="range" id="rngFreq" min="300" max="1200" step="10" value="650" oninput="updateAudioParams()" />
+        </div>
+        <div class="range-group">
+          <div class="range-head"><span>Фарнсуърт паузи</span><strong id="lblFarns">18 WPM</strong></div>
+          <input type="range" id="rngFarns" min="5" max="35" value="18" oninput="updateAudioParams()" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <label style="font-size:0.76rem;color:var(--muted);font-weight:700;">Форма на вълната (Тон)</label>
+          <select id="selWave" onchange="updateAudioParams()" style="margin-top:4px;">
+            <option value="sine">Sine (Чист радио тон)</option>
+            <option value="triangle">Triangle (Мек аналогов)</option>
+            <option value="square">Square (Ретро телеграф)</option>
+            <option value="sawtooth">Sawtooth (Остър сигнал)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.76rem;color:var(--muted);font-weight:700;">Цвят на строб екрана</label>
+          <select id="selStrobeColor" style="margin-top:4px;">
+            <option value="#ffffff">⚪ Бял (Максимална яркост)</option>
+            <option value="#ef4444">🔴 Червен (Тактически / Нощен)</option>
+            <option value="#10b981">🟢 Зелен (Нощно виждане)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="torchHttpsWarn" class="alert-box warn hidden" style="margin-top:10px;">
+        ⚠️ Фенерчето (Torch API) изисква защитена <strong>HTTPS</strong> връзка (напр. GitHub Pages) и поддръжка от браузъра (Chrome на Android).
+      </div>
+    </div>
+
+    <!-- Transmission History -->
+    <div class="card">
+      <div class="card-title">
+        <span>История на предаванията</span>
+        <button class="btn sm ghost" onclick="clearHistory()">🗑 Изчисти</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <div style="color:var(--muted);font-size:0.84rem;">Все още няма записани предавания.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: TELEGRAPH KEYER ==================== -->
+  <section id="tab-keyer" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Телеграфен ключ</span>
+        <div class="segmented">
+          <button id="kmStraight" class="active" onclick="setKeyerMode('straight')">Класически</button>
+          <button id="kmPaddle" onclick="setKeyerMode('paddle')">Iambic (2 лоста)</button>
+          <button id="kmDrill" onclick="setKeyerMode('drill')">Тренировка</button>
+        </div>
+      </div>
+
+      <!-- Practice Drill Header (shown only in drill mode) -->
+      <div id="keyDrillBox" class="hidden" style="background:var(--bg);border:1px solid var(--amber);border-radius:14px;padding:12px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:0.74rem;color:var(--muted);font-weight:700;">ИЗЧУКАЙ ДУМАТА / КОДА:</div>
+            <div id="drillTarget" style="font-size:1.7rem;font-weight:900;letter-spacing:4px;color:var(--amber);font-family:var(--font-mono);">SOS</div>
+            <div id="drillHint" style="font-size:0.84rem;color:var(--accent);font-family:var(--font-mono);">... --- ...</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn sm" onclick="playTextQuick(drillWord)">🔊 Чуй</button>
+            <button class="btn sm primary" onclick="nextDrillWord()">Следваща ➔</button>
+          </div>
+        </div>
+        <div id="drillFeedback" style="margin-top:8px;font-size:0.84rem;font-weight:700;color:var(--muted);">Започни да подаваш сигнали на ключа долу...</div>
+      </div>
+
+      <!-- Straight Key Pad -->
+      <div id="straightPadWrap">
+        <button class="key-pad-straight" id="straightKeyBtn">
+          <span style="font-size:2rem;">◉</span>
+          <span>НАТИСНИ И ЗАДРЪЖ</span>
+          <span style="font-size:0.78rem;color:var(--muted);font-weight:600;">Кратко = точка (.) · Дълго = тире (-) · Клавиш: Space</span>
+        </button>
+        <div class="rhythm-bar">
+          <div class="rhythm-fill" id="keyRhythmFill"></div>
+          <div class="rhythm-mark" title="Граница точка / тире"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--muted);">
+          <span>Точка (.)</span>
+          <span id="keyLiveSymbol" style="font-family:var(--font-mono);color:var(--amber);font-weight:800;">—</span>
+          <span>Тире (-)</span>
+        </div>
+      </div>
+
+      <!-- Iambic Paddle -->
+      <div id="paddlePadWrap" class="hidden">
+        <div class="paddle-grid">
+          <button class="paddle-btn dit" id="paddleDitBtn">
+            <span style="font-size:2.4rem;color:var(--accent);">●</span>
+            <span>ДИТ ( . )</span>
+            <span style="font-size:0.72rem;color:var(--muted);">Клавиш Z / ←</span>
+          </button>
+          <button class="paddle-btn dah" id="paddleDahBtn">
+            <span style="font-size:2.4rem;color:var(--amber);">▬</span>
+            <span>ДАА ( — )</span>
+            <span style="font-size:0.72rem;color:var(--muted);">Клавиш X / →</span>
+          </button>
+        </div>
+        <div style="text-align:center;font-size:0.76rem;color:var(--muted);margin-top:8px;">
+          Задръж за автоматично повтаряне по скоростта (<strong id="paddleWpmInfo">18 WPM</strong>). Задръж двата за редуване (Iambic)!
+        </div>
+      </div>
+
+      <!-- Keyer Settings & Output -->
+      <div class="range-group" style="margin-top:12px;">
+        <div class="range-head"><span>Скорост / Праг на ключа</span><strong id="lblKeyWpm">15 WPM (точка ~80 ms)</strong></div>
+        <input type="range" id="rngKeyWpm" min="5" max="30" value="15" oninput="updateKeyerSpeed()" />
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);font-weight:700;margin-bottom:4px;">МОРЗОВ ПОТОК</div>
+          <div id="keyMorseOut" class="tx-ribbon" style="min-height:54px;color:var(--amber);font-size:1.05rem;"></div>
+        </div>
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);font-weight:700;margin-bottom:4px;">РАЗЧЕТЕН ТЕКСТ</div>
+          <div id="keyTextOut" class="tx-ribbon" style="min-height:54px;color:var(--text);font-size:1.1rem;font-weight:800;"></div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn sm primary" onclick="sendKeyerToTx()">↗ Към Преводача</button>
+        <button class="btn sm" onclick="copyText(keyDecodedText, 'Разчетеният текст е копиран')">📋 Копирай</button>
+        <button class="btn sm ghost" onclick="clearKeyer()">✕ Изчисти</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: LIVE RECEIVER (RX) ==================== -->
+  <section id="tab-rx" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Приемане и Декодиране (RX)</span>
+        <button class="btn sm green" onclick="runRxSimulation()">⚡ Тестова симулация</button>
+      </div>
+
+      <div id="rxHttpsAlert" class="alert-box warn hidden">
+        ⚠️ <strong>Отворено е като локален файл (<code id="rxProtoLabel"></code>).</strong> Chrome блокира достъпа до микрофон и камера извън <strong>HTTPS</strong> (напр. GitHub Pages) или <code>localhost</code>. Можеш да тестваш с <strong>„Декодирай аудио файл“</strong> или <strong>„Тестова симулация“</strong>!
+      </div>
+
+      <div class="grid-3">
+        <button class="btn primary" id="btnRxMic" onclick="toggleRxMic()">🎤 Микрофон (Звук)</button>
+        <button class="btn" id="btnRxCam" onclick="toggleRxCam()">📷 Камера (Светлина)</button>
+        <label class="btn amber" style="margin:0;cursor:pointer;">
+          🎵 Декодирай аудио файл
+          <input type="file" id="rxAudioFile" accept="audio/*" class="hidden" onchange="decodeAudioFile(this)" />
+        </label>
+      </div>
+
+      <div id="rxErrorBox" class="alert-box err hidden"></div>
+      <div id="rxInfoBox" class="alert-box ok hidden"></div>
+
+      <!-- Visualizer Stage -->
+      <div class="rx-stage">
+        <canvas id="rxCanvas" width="640" height="220"></canvas>
+        <video id="rxVideo" playsinline muted></video>
+        <div class="rx-reticle" id="rxReticle"></div>
+        <div class="rx-hud">
+          <span class="rx-badge" id="rxStateBadge">● ИЗЧАКВАНЕ</span>
+          <span class="rx-badge" id="rxLevelBadge">Ниво: 0 · 0 Hz</span>
+        </div>
+      </div>
+
+      <!-- RX Controls -->
+      <div class="grid-3">
+        <div class="range-group">
+          <div class="range-head"><span>Праг на чувствителност</span><strong id="lblRxThresh">80</strong></div>
+          <input type="range" id="rngRxThresh" min="15" max="240" value="80" oninput="document.getElementById('lblRxThresh').textContent=this.value" />
+        </div>
+        <div class="range-group">
+          <div class="range-head"><span>Очаквана скорост</span><strong id="lblRxWpm">15 WPM</strong></div>
+          <input type="range" id="rngRxWpm" min="5" max="30" value="15" oninput="document.getElementById('lblRxWpm').textContent=this.value+' WPM'" />
+        </div>
+        <div class="range-group">
+          <div class="range-head"><span>Честотен филтър (Звук)</span><strong id="lblRxFilter">Авто (Пик)</strong></div>
+          <select id="selRxFilter" onchange="updateRxFilterLabel()">
+            <option value="auto">Автоматичен пик (300–1500 Hz)</option>
+            <option value="500">Филтър 500 Hz (±90 Hz)</option>
+            <option value="650">Филтър 650 Hz (±90 Hz)</option>
+            <option value="800">Филтър 800 Hz (±90 Hz)</option>
+            <option value="1000">Филтър 1000 Hz (±90 Hz)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn sm" onclick="calibrateRxNoise()">🎯 Авто-калибрирай шума</button>
+        <button class="btn sm red hidden" id="btnRxStop" onclick="stopAllRx()">⏹ Спри приемането</button>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);font-weight:700;margin-bottom:4px;">ПРИЕТ МОРЗОВ КОД</div>
+          <div id="rxMorseOut" class="tx-ribbon" style="min-height:56px;color:var(--amber);font-size:1.05rem;"></div>
+        </div>
+        <div>
+          <div style="font-size:0.75rem;color:var(--muted);font-weight:700;margin-bottom:4px;">ДЕКОДИРАН ТЕКСТ</div>
+          <div id="rxTextOut" class="tx-ribbon" style="min-height:56px;color:var(--text);font-size:1.1rem;font-weight:800;"></div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn sm primary" onclick="sendRxToTx()">↗ Към Преводача</button>
+        <button class="btn sm" onclick="copyText(rxDecodedText, 'Декодираният текст е копиран')">📋 Копирай</button>
+        <button class="btn sm ghost" onclick="clearRxOut()">✕ Изчисти</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: KOCH TRAINER & DRILLS ==================== -->
+  <section id="tab-koch" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Тренажор по метода на Кох и Фарнсуърт</span>
+        <span class="badge-pro" id="kochLvlBadge">НИВО 1 / 35</span>
+      </div>
+
+      <div class="segmented" style="margin-bottom:12px;width:100%;display:grid;grid-template-columns:repeat(3,1fr);">
+        <button id="ktKoch" class="active" onclick="setTrainerView('koch')">Кох (Нива)</button>
+        <button id="ktCalls" onclick="setTrainerView('calls')">Позивни & Думи</button>
+        <button id="ktStats" onclick="setTrainerView('stats')">Статистика</button>
+      </div>
+
+      <!-- KOCH VIEW -->
+      <div id="trainerKochView">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div style="font-size:0.84rem;color:var(--muted);">Отключени символи (кликни за звук):</div>
+          <div class="btn-row">
+            <button class="btn sm ghost" onclick="changeKochLevel(-1)">− Ниво</button>
+            <button class="btn sm ghost" onclick="changeKochLevel(1)">+ Ниво</button>
+          </div>
+        </div>
+        <div id="kochUnlockedBar" class="koch-chars"></div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="range-group">
+            <div class="range-head"><span>Скорост на знака (Кох)</span><strong id="lblKochCharWpm">20 WPM</strong></div>
+            <input type="range" id="rngKochCharWpm" min="12" max="30" value="20" oninput="document.getElementById('lblKochCharWpm').textContent=this.value+' WPM'" />
+          </div>
+          <div class="range-group">
+            <div class="range-head"><span>Паузи (Фарнсуърт)</span><strong id="lblKochEffWpm">10 WPM</strong></div>
+            <input type="range" id="rngKochEffWpm" min="5" max="25" value="10" oninput="document.getElementById('lblKochEffWpm').textContent=this.value+' WPM'" />
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn primary" id="btnKochReflex" onclick="startKochReflex()">⚡ Бърз рефлекс (1 знак)</button>
+          <button class="btn amber" id="btnKochGroup" onclick="startKochGroup()">🎧 Групи по 5 знака (Тест ≥90%)</button>
+        </div>
+
+        <!-- Reflex Interactive Area -->
+        <div id="kochReflexArea" class="hidden" style="margin-top:14px;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:0.84rem;color:var(--muted);">Чуй ритъма и натисни правилния символ:</span>
+            <span id="reflexScore" style="font-family:var(--font-mono);color:var(--green);font-weight:800;">0 / 0 (0%)</span>
+          </div>
+          <div class="btn-row" style="margin-bottom:12px;">
+            <button class="btn sm primary" onclick="playReflexCurrent()">🔊 Повтори звука</button>
+            <button class="btn sm ghost" onclick="stopKochSessions()">⏹ Край</button>
+          </div>
+          <div id="reflexBtns" class="chip-row"></div>
+          <div id="reflexMsg" style="margin-top:10px;font-weight:700;font-size:0.9rem;"></div>
+        </div>
+
+        <!-- Group of 5 Interactive Area -->
+        <div id="kochGroupArea" class="hidden" style="margin-top:14px;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px;">
+          <div style="font-size:0.86rem;color:var(--muted);margin-bottom:8px;">Слушай 4 групи по 5 символа (общо 20 знака) и запиши директно буквите. При <strong>≥ 90%</strong> автоматично отключваш следващото ниво!</div>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button class="btn sm primary" onclick="replayKochGroup()">🔊 Пусни групата</button>
+            <button class="btn sm ghost" onclick="stopKochSessions()">⏹ Отказ</button>
+          </div>
+          <input type="text" id="kochGroupInput" placeholder="Въведи чутите символи (без значение от интервалите)..." style="font-family:var(--font-mono);text-transform:uppercase;letter-spacing:2px;" />
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn green" onclick="checkKochGroup()">✓ Провери резултата</button>
+          </div>
+          <div id="kochGroupResult" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <!-- CALLSIGNS & WORDS VIEW -->
+      <div id="trainerCallsView" class="hidden">
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:0;">Тренирай копиране на реални радиолюбителски позивни (напр. <code>LZ1VK</code>, <code>OK2AB</code>) и чести Q-кодове/думи по слух.</p>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <select id="selCallType" style="max-width:240px;">
+            <option value="callsigns">Радио позивни (LZ / OK / DL / W)</option>
+            <option value="words">Международни думи и Q-кодове</option>
+            <option value="bgwords">Български думи (Кирилица)</option>
+          </select>
+          <button class="btn primary" onclick="startCallDrill()">🔊 Нова задача</button>
+          <button class="btn" onclick="replayCallDrill()">↻ Повтори</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="callInput" placeholder="Въведи чутото..." style="font-family:var(--font-mono);text-transform:uppercase;letter-spacing:2px;" onkeydown="if(event.key==='Enter')checkCallDrill()" />
+          <button class="btn green" onclick="checkCallDrill()">Провери</button>
+        </div>
+        <div id="callResult" style="margin-top:10px;font-weight:700;"></div>
+      </div>
+
+      <!-- STATS VIEW -->
+      <div id="trainerStatsView" class="hidden">
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-val" id="stLevel">2</div><div class="stat-lbl">Отключени знака</div></div>
+          <div class="stat-box"><div class="stat-val" id="stTotal">0</div><div class="stat-lbl">Тренирани знака</div></div>
+          <div class="stat-box"><div class="stat-val" id="stAcc">0%</div><div class="stat-lbl">Обща точност</div></div>
+          <div class="stat-box"><div class="stat-val" id="stStreak">0</div><div class="stat-lbl">Дни серия 🔥</div></div>
+        </div>
+        <div style="margin-top:14px;">
+          <div style="font-size:0.78rem;color:var(--muted);font-weight:800;margin-bottom:8px;">НАЙ-ЧЕСТО БЪРКАНИ СИМВОЛИ</div>
+          <div id="weakCharsBox" class="chip-row">
+            <span style="color:var(--muted);font-size:0.84rem;">Няма записани грешки — отлична работа!</span>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:14px;">
+          <button class="btn sm red ghost" onclick="resetKochStats()">🗑 Нулирай прогреса</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Guide -->
+    <details class="guide">
+      <summary>📖 Кратко упътване: Как да научиш морза най-бързо</summary>
+      <ul>
+        <li><strong>Слушай мелодията, не брой точките:</strong> Изговаряй точката като „ди“ (или „дит“ в края), а тирето като „даа“. Напр. <strong>A (.-)</strong> е „ди-даа“.</li>
+        <li><strong>Правилото 1–3–7:</strong> Точка = 1 единица, Тире = 3, Пауза в буквата = 1, Между букви = 3, Между думи = 7.</li>
+        <li><strong>Метод на Кох + Фарнсуърт:</strong> Дръж скоростта на самата буква висока (18–20 WPM), за да звучи цялостно, но намали Фарнсуърт паузите (10–12 WPM). Добавяй нов символ едва при <strong>≥ 90%</strong> точност.</li>
+        <li><strong>15 минути на ден:</strong> 10 мин слушане + 5 мин предаване на телеграфния ключ е по-ефективно от 2 часа веднъж седмично.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ==================== TAB 5: REFERENCE, QUIZ & SETTINGS ==================== -->
+  <section id="tab-ref" class="tab-panel">
+    <div class="card">
+      <div class="segmented" style="width:100%;display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:12px;">
+        <button id="rtAlpha" class="active" onclick="setRefView('alpha')">Азбука</button>
+        <button id="rtNato" onclick="setRefView('nato')">NATO & Q</button>
+        <button id="rtQuiz" onclick="setRefView('quiz')">Слухов тест</button>
+        <button id="rtTools" onclick="setRefView('tools')">Настройки</button>
+      </div>
+
+      <!-- ALPHABET & LOGIC GROUPS -->
+      <div id="refAlphaView">
+        <div class="btn-row" style="margin-bottom:10px;">
+          <input type="text" id="refSearch" placeholder="Търси буква, цифра или код (напр. S, Ж, .-)..." oninput="renderReferenceGrid()" style="flex:1;" />
+          <select id="refCat" onchange="renderReferenceGrid()" style="max-width:170px;">
+            <option value="all">Всички</option>
+            <option value="latin">Латиница (ITU)</option>
+            <option value="cyrillic">Кирилица (БГ)</option>
+            <option value="digits">Цифри (0–9)</option>
+            <option value="punct">Знаци</option>
+          </select>
+        </div>
+        <div id="refGrid" class="ref-grid"></div>
+
+        <details class="guide" style="margin-top:14px;">
+          <summary>🧩 Логически групи за по-лесно запомняне</summary>
+          <div class="table-wrap" style="margin-top:8px;">
+            <table>
+              <thead><tr><th>Група</th><th>Символи</th><th>Логика</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Само точки</strong></td><td>E (.) · I (..) · S (...) · H (....)</td><td>От 1 до 4 точки</td></tr>
+                <tr><td><strong>Само тирета</strong></td><td>T (-) · M (--) · O (---)</td><td>От 1 до 3 тирета</td></tr>
+                <tr><td><strong>Огледални</strong></td><td>A (.-)/N (-.) · U (..-)/D (-..) · V (...-)/B (-...) · W (.--)/G (--.)</td><td>Противоположни ритми</td></tr>
+                <tr><td><strong>Сандвичи</strong></td><td>R (.-.) · K (-.-) · P (.--.) · X (-..-)</td><td>Симетрични краища</td></tr>
+                <tr><td><strong>Цифри (5 знака)</strong></td><td>1 (.----) → 5 (.....) · 6 (-....) → 0 (-----)</td><td>Винаги 5 знака</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <!-- NATO & Q-CODES -->
+      <div id="refNatoView" class="hidden">
+        <div class="card-title">Международни Q-кодове и Аварийни сигнали (кликни за звук)</div>
+        <div id="qCodesGrid" class="ref-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:16px;"></div>
+
+        <div class="card-title">Международна фонетична азбука (NATO)</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Буква</th><th>NATO Код</th><th>Морз</th><th>Изговор</th></tr></thead>
+            <tbody id="natoTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- AUDIO QUIZ -->
+      <div id="refQuizView" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <select id="quizCat" style="max-width:210px;" onchange="nextQuizQuestion()">
+            <option value="latin">Латиница (A–Z)</option>
+            <option value="cyrillic">Кирилица (А–Я)</option>
+            <option value="digits">Цифри (0–9)</option>
+            <option value="mixed">Смесено (Латиница + Цифри)</option>
+          </select>
+          <span style="font-family:var(--font-mono);font-weight:800;color:var(--green);" id="quizScoreLbl">Точки: 0 · Серия: 0 🔥</span>
+        </div>
+        <div style="text-align:center;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:18px;">
+          <div style="font-size:0.85rem;color:var(--muted);margin-bottom:10px;">Чуй сигнала и избери правилния символ:</div>
+          <button class="btn primary" onclick="playQuizSound()" style="font-size:1rem;padding:12px 24px;">🔊 Пусни сигнала</button>
+          <div class="quiz-opts" id="quizOptions"></div>
+          <div id="quizFeedback" style="margin-top:12px;font-weight:800;min-height:22px;"></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS, THEMES & BACKUP -->
+      <div id="refToolsView" class="hidden">
+        <div class="card-title">Цветова тема</div>
+        <div class="grid-3" style="margin-bottom:16px;">
+          <button class="btn" onclick="setTheme('cyber')">🌌 Кибер Неон</button>
+          <button class="btn" onclick="setTheme('tactical')">🪖 Тактически зелен</button>
+          <button class="btn" onclick="setTheme('amber')">📻 Ретро кехлибар</button>
+        </div>
+
+        <div class="card-title">Резервно копие на прогреса (Кох + История + Настройки)</div>
+        <div class="btn-row" style="margin-bottom:16px;">
+          <button class="btn primary" onclick="exportBackupJson()">💾 Изтегли Backup (.json)</button>
+          <label class="btn" style="margin:0;cursor:pointer;">
+            📂 Възстанови Backup
+            <input type="file" accept=".json" class="hidden" onchange="importBackupJson(this)" />
+          </label>
+        </div>
+
+        <div class="card-title">PWA & Офлайн статус</div>
+        <div class="alert-box ok" id="pwaDiagBox">
+          Приложението поддържа инсталиране на началния екран (PWA) и 100% офлайн работа чрез <code>manifest.json</code> и <code>sw.js</code>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- FULLSCREEN STROBE / SOS OVERLAY -->
+<div id="strobeOverlay">
+  <div class="strobe-label" id="strobeLabel">SOS</div>
+  <button class="btn red" onclick="stopAllTx()" style="font-size:1rem;padding:14px 28px;">⏹ СПРИ СИГНАЛА</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ==========================================================
+   MORSE TRANSCEIVER PRO v2.0 — COMPLETE ENGINE
+   ========================================================== */
+
+const LATIN_MAP = {
+  'A':'.-', 'B':'-...', 'C':'-.-.', 'D':'-..', 'E':'.', 'F':'..-.', 'G':'--.', 'H':'....',
+  'I':'..', 'J':'.---', 'K':'-.-', 'L':'.-..', 'M':'--', 'N':'-.', 'O':'---', 'P':'.--.',
+  'Q':'--.-', 'R':'.-.', 'S':'...', 'T':'-', 'U':'..-', 'V':'...-', 'W':'.--', 'X':'-..-',
+  'Y':'-.--', 'Z':'--..',
+  '0':'-----', '1':'.----', '2':'..---', '3':'...--', '4':'....-', '5':'.....',
+  '6':'-....', '7':'--...', '8':'---..', '9':'----.',
+  '.':'.-.-.-', ',':'--..--', '?':'..--..', '!':'-.-.--', '/':'-..-.',
+  '(':'-.--.', ')':'-.--.-', '&':'.-...', ':':'---...', ';':'-.-.-.',
+  '=':'-...-', '+':'.-.-.', '-':'-....-', '_':'..--.-', '"':'.-..-.', '@':'.--.-.'
+};
+
+const CYRILLIC_MAP = {
+  'А':'.-', 'Б':'-...', 'В':'.--', 'Г':'--.', 'Д':'-..', 'Е':'.', 'Ж':'...-', 'З':'--..',
+  'И':'..', 'Й':'.---', 'К':'-.-', 'Л':'.-..', 'М':'--', 'Н':'-.', 'О':'---', 'П':'.--.',
+  'Р':'.-.', 'С':'...', 'Т':'-', 'У':'..-', 'Ф':'..-.', 'Х':'....', 'Ц':'-.-.', 'Ч':'---.',
+  'Ш':'----', 'Щ':'--.-', 'Ъ':'--.--', 'Ь':'-..-', 'Ю':'..--', 'Я':'.-.-',
+  '0':'-----', '1':'.----', '2':'..---', '3':'...--', '4':'....-', '5':'.....',
+  '6':'-....', '7':'--...', '8':'---..', '9':'----.',
+  '.':'.-.-.-', ',':'--..--', '?':'..--..', '!':'-.-.--', '/':'-..-.',
+  '-':'-....-', '=':'-...-', '+':'.-.-.', ':':'---...'
+};
+
+const REV_LATIN = {};
+Object.entries(LATIN_MAP).forEach(([k,v]) => { if (!REV_LATIN[v]) REV_LATIN[v] = k; });
+const REV_CYRILLIC = {};
+Object.entries(CYRILLIC_MAP).forEach(([k,v]) => { if (!REV_CYRILLIC[v]) REV_CYRILLIC[v] = k; });
+
+const KOCH_ORDER = [
+  'K','M','R','S','U','A','P','T','L','O','W','I','N','J','E','F','0','Y',
+  'V','G','5','Q','9','Z','H','3','8','B','4','2','7','C','1','D','6','X'
+];
+
+const Q_CODES = [
+  { code:'SOS', meaning:'Авариен сигнал за бедствие' },
+  { code:'CQ', meaning:'Общо повикване към всички' },
+  { code:'73', meaning:'Най-добри пожелания' },
+  { code:'88', meaning:'Любов и целувки' },
+  { code:'QTH', meaning:'Местоположение / адрес' },
+  { code:'QSL', meaning:'Потвърждавам приемането' },
+  { code:'QRM', meaning:'Смущения от други станции' },
+  { code:'QRN', meaning:'Атмосферни шумове' },
+  { code:'QRZ', meaning:'Кой ме вика?' },
+  { code:'QRP', meaning:'Работя с ниска мощност' },
+  { code:'ROGER', meaning:'Разбрано и прието' },
+  { code:'AR', meaning:'Край на съобщението' },
+  { code:'SK', meaning:'Край на връзката' },
+  { code:'BK', meaning:'Прекъсване (Break)' },
+  { code:'DE', meaning:'От (преди позивна)' },
+  { code:'K', meaning:'Преминавам на приемане' }
+];
+
+const NATO_LIST = [
+  ['A','Alfa','Алфа'],['B','Bravo','Браво'],['C','Charlie','Чарли'],['D','Delta','Делта'],
+  ['E','Echo','Еко'],['F','Foxtrot','Фокстрот'],['G','Golf','Голф'],['H','Hotel','Хотел'],
+  ['I','India','Индия'],['J','Juliett','Джулиет'],['K','Kilo','Кило'],['L','Lima','Лима'],
+  ['M','Mike','Майк'],['N','November','Новембър'],['O','Oscar','Оскар'],['P','Papa','Папа'],
+  ['Q','Quebec','Квебек'],['R','Romeo','Ромео'],['S','Sierra','Сиера'],['T','Tango','Танго'],
+  ['U','Uniform','Юниформ'],['V','Victor','Виктор'],['W','Whiskey','Уиски'],['X','X-ray','Екс-рей'],
+  ['Y','Yankee','Янки'],['Z','Zulu','Зулу']
+];
+
+/* ---------- STATE ---------- */
+const STORAGE_KEY = 'morse_pro_v2_state';
+let state = {
+  alphabet: 'latin',
+  wpm: 18,
+  farnsworth: 18,
+  freq: 650,
+  wave: 'sine',
+  theme: 'cyber',
+  history: [],
+  koch: { level: 2, total: 0, correct: 0, streak: 0, lastDay: '', errors: {} }
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed, koch: { ...state.koch, ...(parsed.koch || {}) } };
+    }
+  } catch (e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+/* ---------- AUDIO ENGINE ---------- */
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function morseToPhonetic(code) {
+  if (!code) return '';
+  const parts = code.split('');
+  return parts.map((c, idx) => {
+    if (c === '.') return (idx === parts.length - 1) ? 'дит' : 'ди';
+    if (c === '-') return 'даа';
+    return '';
+  }).join('-');
+}
+
+function getMap(alpha = state.alphabet) {
+  return alpha === 'cyrillic' ? CYRILLIC_MAP : LATIN_MAP;
+}
+function getRevMap(alpha = state.alphabet) {
+  return alpha === 'cyrillic' ? REV_CYRILLIC : REV_LATIN;
+}
+
+function textToMorse(text, alpha = state.alphabet) {
+  const map = getMap(alpha);
+  return text.toUpperCase().trim().split(/\s+/).map(word =>
+    word.split('').map(ch => map[ch] || '').filter(Boolean).join(' ')
+  ).filter(Boolean).join(' / ');
+}
+
+function morseToText(morse, alpha = state.alphabet) {
+  const rev = getRevMap(alpha);
+  const cleaned = morse.trim().replace(/[•·]/g, '.').replace(/[—–_]/g, '-');
+  if (!cleaned) return '';
+  return cleaned.split(/\s*\/\s*|\s{3,}/).map(word =>
+    word.trim().split(/\s+/).map(sym => rev[sym] || (sym ? '?' : '')).join('')
+  ).join(' ');
+}
+
+/* ---------- UI HELPERS ---------- */
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function copyText(txt, okMsg = 'Копирано!') {
+  if (!txt || !txt.trim()) { showToast('Няма съдържание за копиране'); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+  } else fallbackCopy(txt, okMsg);
+}
+function fallbackCopy(txt, okMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast(okMsg); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+function syncTogglePill(cb) {
+  cb.closest('.toggle-pill').classList.toggle('on', cb.checked);
+  if (cb.id === 'outTorch') {
+    const secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    document.getElementById('torchHttpsWarn').classList.toggle('hidden', !cb.checked || secure);
+  }
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelector(`.nav-btn[data-tab="${id}"]`).classList.add('active');
+  if (id !== 'rx' && rxActive) stopAllRx();
+  if (id === 'ref') renderReferenceGrid();
+  if (id === 'koch') renderKochUI();
+}
+
+function setAlphabet(alpha) {
+  state.alphabet = alpha;
+  document.getElementById('alphaLatin').classList.toggle('active', alpha === 'latin');
+  document.getElementById('alphaCyrillic').classList.toggle('active', alpha === 'cyrillic');
+  const txt = document.getElementById('txText').value;
+  if (txt.trim()) {
+    document.getElementById('txMorse').value = textToMorse(txt);
+    updateTxEta();
+  }
+  saveState();
+  renderReferenceGrid();
+}
+
+function detectAndSwitchAlphabet() {
+  const txt = document.getElementById('txText').value;
+  if (/[А-Яа-я]/.test(txt)) {
+    setAlphabet('cyrillic');
+    showToast('Превключено към Кирилица (БГ)');
+  } else if (/[A-Za-z]/.test(txt)) {
+    setAlphabet('latin');
+    showToast('Превключено към Латиница (ITU)');
+  } else {
+    showToast('Въведи текст за автоматично разпознаване');
+  }
+}
+
+const THEMES = ['cyber', 'tactical', 'amber'];
+const THEME_COLORS = { cyber: '#0b1120', tactical: '#07100c', amber: '#120d07' };
+function setTheme(name) {
+  state.theme = name;
+  document.documentElement.setAttribute('data-theme', name);
+  document.getElementById('metaThemeColor').setAttribute('content', THEME_COLORS[name] || '#0b1120');
+  saveState();
+  showToast('Тема: ' + (name === 'cyber' ? 'Кибер Неон' : name === 'tactical' ? 'Тактически зелен' : 'Ретро кехлибар'));
+}
+function cycleTheme() {
+  const idx = (THEMES.indexOf(state.theme) + 1) % THEMES.length;
+  setTheme(THEMES[idx]);
+}
+
+/* ---------- TAB 1: TRANSLATOR, CIPHER, SHARE & TX ---------- */
+const txTextEl = document.getElementById('txText');
+const txMorseEl = document.getElementById('txMorse');
+
+txTextEl.addEventListener('input', () => {
+  const v = txTextEl.value;
+  if (/[А-Яа-я]/.test(v) && state.alphabet === 'latin') {
+    setAlphabet('cyrillic');
+  } else if (/[A-Za-z]/.test(v) && !/[А-Яа-я]/.test(v) && state.alphabet === 'cyrillic') {
+    setAlphabet('latin');
+  }
+  txMorseEl.value = textToMorse(v);
+  updateTxEta();
+});
+
+txMorseEl.addEventListener('input', () => {
+  txTextEl.value = morseToText(txMorseEl.value);
+  updateTxEta();
+});
+
+function insertPreset(txt) {
+  if (state.alphabet === 'cyrillic') setAlphabet('latin');
+  txTextEl.value = txt;
+  txMorseEl.value = textToMorse(txt, 'latin');
+  updateTxEta();
+  showToast('Заредено: ' + txt);
+}
+
+function clearTx() {
+  stopAllTx();
+  txTextEl.value = '';
+  txMorseEl.value = '';
+  document.getElementById('txRibbon').innerHTML = '<span style="color:var(--muted);font-size:0.82rem;">Готов за предаване...</span>';
+  document.getElementById('txProgress').style.width = '0%';
+  updateTxEta();
+}
+
+function toggleCipherUI() {
+  const on = document.getElementById('cipherEnable').checked;
+  document.getElementById('cipherToggleWrap').classList.toggle('on', on);
+  document.getElementById('cipherControls').classList.toggle('hidden', !on);
+}
+
+function applyCaesar(dir) {
+  const shift = (parseInt(document.getElementById('cipherShift').value, 10) || 3) * dir;
+  const txt = txTextEl.value.toUpperCase();
+  if (!txt) { showToast('Въведи текст първо'); return; }
+  const lat = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const cyr = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЬЮЯ';
+  let out = '';
+  for (const ch of txt) {
+    let i = lat.indexOf(ch);
+    if (i >= 0) { out += lat[(i + shift % lat.length + lat.length) % lat.length]; continue; }
+    i = cyr.indexOf(ch);
+    if (i >= 0) { out += cyr[(i + shift % cyr.length + cyr.length) % cyr.length]; continue; }
+    out += ch;
+  }
+  txTextEl.value = out;
+  txMorseEl.value = textToMorse(out);
+  updateTxEta();
+  showToast(dir > 0 ? 'Текстът е шифриран' : 'Текстът е дешифриран');
+}
+
+function shareSecretLink() {
+  const txt = txTextEl.value.trim();
+  if (!txt) { showToast('Въведи текст за споделяне'); return; }
+  const payload = { t: txt, a: state.alphabet, w: state.wpm, f: state.freq };
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  const baseUrl = location.href.split('#')[0];
+  const url = baseUrl + '#m=' + encoded;
+  copyText(url, 'Линкът с морзовото съобщение е копиран!');
+}
+
+function checkIncomingHash() {
+  if (!location.hash.startsWith('#m=')) return;
+  try {
+    const raw = decodeURIComponent(escape(atob(location.hash.slice(3))));
+    const data = JSON.parse(raw);
+    if (data.a) setAlphabet(data.a);
+    if (data.t) {
+      txTextEl.value = data.t;
+      txMorseEl.value = textToMorse(data.t, state.alphabet);
+      updateTxEta();
+      showToast('📩 Заредено споделено морзово съобщение!');
+    }
+  } catch (e) {}
+}
+
+function updateAudioParams() {
+  state.wpm = parseInt(document.getElementById('rngWpm').value, 10);
+  state.freq = parseInt(document.getElementById('rngFreq').value, 10);
+  const fSlider = document.getElementById('rngFarns');
+  if (parseInt(fSlider.value, 10) > state.wpm) fSlider.value = state.wpm;
+  state.farnsworth = parseInt(fSlider.value, 10);
+  state.wave = document.getElementById('selWave').value;
+
+  document.getElementById('lblWpm').textContent = state.wpm;
+  document.getElementById('lblFreq').textContent = state.freq + ' Hz';
+  document.getElementById('lblFarns').textContent = state.farnsworth + ' WPM';
+  document.getElementById('wpmQuickBadge').textContent = `${state.wpm} WPM · ${state.freq} Hz`;
+  updateTxEta();
+  saveState();
+}
+
+function getTimings(charWpm = state.wpm, effWpm = state.farnsworth) {
+  const dot = 1200 / charWpm;
+  const eff = Math.min(charWpm, effWpm);
+  // Farnsworth spacing formula
+  const ta = (60000 / eff - 37.2 * dot) / 19;
+  const charGap = Math.max(dot * 3, ta * 3);
+  const wordGap = Math.max(dot * 7, ta * 7);
+  return { dot, dash: dot * 3, elemGap: dot, charGap, wordGap };
+}
+
+function buildSchedule(morse, charWpm = state.wpm, effWpm = state.farnsworth) {
+  const t = getTimings(charWpm, effWpm);
+  const tokens = []; // { type:'on'|'off', ms, charIdx }
+  const words = morse.trim().split(/\s*\/\s*/).filter(Boolean);
+  let charIdx = 0;
+  words.forEach((w, wi) => {
+    const chars = w.trim().split(/\s+/).filter(Boolean);
+    chars.forEach((ch, ci) => {
+      for (let i = 0; i < ch.length; i++) {
+        const s = ch[i];
+        if (s === '.') tokens.push({ type: 'on', ms: t.dot, charIdx });
+        else if (s === '-') tokens.push({ type: 'on', ms: t.dash, charIdx });
+        if (i < ch.length - 1) tokens.push({ type: 'off', ms: t.elemGap, charIdx });
+      }
+      charIdx++;
+      if (ci < chars.length - 1) tokens.push({ type: 'off', ms: t.charGap, charIdx: -1 });
+    });
+    if (wi < words.length - 1) tokens.push({ type: 'off', ms: t.wordGap, charIdx: -1 });
+  });
+  return tokens;
+}
+
+function updateTxEta() {
+  const m = txMorseEl.value.trim();
+  if (!m) { document.getElementById('txEta').textContent = '0.0 сек'; return; }
+  const sched = buildSchedule(m);
+  const totalMs = sched.reduce((a, b) => a + b.ms, 0);
+  document.getElementById('txEta').textContent = (totalMs / 1000).toFixed(1) + ' сек';
+}
+
+/* ---------- TRANSMIT ENGINE (Audio + Lamp + Strobe + Torch + Vibe) ---------- */
+let txRunning = false;
+let txAbort = false;
+let txOsc = null;
+let txGain = null;
+let torchTrack = null;
+
+async function initTorchIfNeeded() {
+  if (!document.getElementById('outTorch').checked) return;
+  if (torchTrack) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    torchTrack = stream.getVideoTracks()[0];
+  } catch (e) {
+    showToast('Фенерчето не е достъпно на това устройство/адрес');
+    torchTrack = null;
+  }
+}
+function setTorch(on) {
+  if (!torchTrack) return;
+  try { torchTrack.applyConstraints({ advanced: [{ torch: on }] }); } catch (e) {}
+}
+function releaseTorch() {
+  if (torchTrack) {
+    setTorch(false);
+    torchTrack.stop();
+    torchTrack = null;
+  }
+}
+
+function setTxOutputs(on, strobeColor = '#ffffff') {
+  const led = document.getElementById('globalLed');
+  const lamp = document.getElementById('txLamp');
+  const useLight = document.getElementById('outLight').checked;
+  const useStrobe = document.getElementById('outStrobe').checked;
+  const useSound = document.getElementById('outSound').checked;
+
+  led.classList.toggle('tx', on);
+  if (useLight) lamp.classList.toggle('lit', on);
+  if (useStrobe || sosActive) {
+    document.getElementById('strobeOverlay').style.background = on ? strobeColor : '#000000';
+  }
+  setTorch(on);
+
+  if (useSound && txGain && audioCtx) {
+    const now = audioCtx.currentTime;
+    txGain.gain.cancelScheduledValues(now);
+    txGain.gain.setTargetAtTime(on ? 0.35 : 0.0001, now, 0.004);
+  }
+}
+
+function startToneOsc() {
+  const ctx = getAudioCtx();
+  stopToneOsc();
+  txOsc = ctx.createOscillator();
+  txGain = ctx.createGain();
+  txOsc.type = state.wave;
+  txOsc.frequency.value = state.freq;
+  txGain.gain.value = 0.0001;
+  txOsc.connect(txGain);
+  txGain.connect(ctx.destination);
+  txOsc.start();
+}
+function stopToneOsc() {
+  if (txOsc) {
+    try { txOsc.stop(); txOsc.disconnect(); } catch (e) {}
+    txOsc = null;
+  }
+  if (txGain) {
+    try { txGain.disconnect(); } catch (e) {}
+    txGain = null;
+  }
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function toggleTransmit() {
+  if (txRunning) stopAllTx();
+  else startTransmit();
+}
+
+async function startTransmit(customMorse = null, labelText = null) {
+  const morse = (customMorse || txMorseEl.value).trim();
+  if (!morse) { showToast('Въведи текст или морзов код!'); return; }
+
+  stopAllTx();
+  txRunning = true;
+  txAbort = false;
+
+  const btn = document.getElementById('txPlayBtn');
+  btn.textContent = '⏹ СПРИ ПРЕДАВАНЕТО';
+  btn.classList.remove('green'); btn.classList.add('red');
+
+  // Save to history if normal TX
+  if (!customMorse && txTextEl.value.trim()) addHistory(txTextEl.value.trim(), morse, state.alphabet);
+
+  // Build ribbon
+  const flatChars = morse.split(/\s*\/\s*/).flatMap(w => w.trim().split(/\s+/).filter(Boolean));
+  const ribbon = document.getElementById('txRibbon');
+  ribbon.innerHTML = flatChars.map((c, idx) => `<span class="tx-char" id="txc-${idx}">${c}</span>`).join('');
+
+  await initTorchIfNeeded();
+  if (document.getElementById('outSound').checked || sosActive) startToneOsc();
+
+  const useStrobe = document.getElementById('outStrobe').checked || sosActive;
+  const strobeColor = sosActive ? '#ef4444' : document.getElementById('selStrobeColor').value;
+  if (useStrobe) {
+    document.getElementById('strobeLabel').textContent = labelText || (txTextEl.value.trim().slice(0, 18) || 'TX');
+    document.getElementById('strobeOverlay').classList.add('active');
+  }
+
+  const sched = buildSchedule(morse);
+  const totalMs = sched.reduce((a, b) => a + b.ms, 0) || 1;
+  const useVibe = document.getElementById('outVibe').checked || sosActive;
+
+  do {
+    let elapsed = 0;
+    document.querySelectorAll('.tx-char').forEach(el => el.classList.remove('active', 'done'));
+    for (const step of sched) {
+      if (txAbort) break;
+      if (step.charIdx >= 0) {
+        document.querySelectorAll('.tx-char.active').forEach(el => { el.classList.remove('active'); el.classList.add('done'); });
+        const cur = document.getElementById('txc-' + step.charIdx);
+        if (cur) cur.classList.add('active');
+      }
+      setTxOutputs(step.type === 'on', strobeColor);
+      if (step.type === 'on' && useVibe && navigator.vibrate) {
+        try { navigator.vibrate(Math.max(15, Math.round(step.ms))); } catch (e) {}
+      }
+      await sleep(step.ms);
+      elapsed += step.ms;
+      document.getElementById('txProgress').style.width = Math.min(100, (elapsed / totalMs) * 100) + '%';
+    }
+    setTxOutputs(false, strobeColor);
+    if (!txAbort && (document.getElementById('outLoop').checked || sosActive)) {
+      await sleep(1400);
+    }
+  } while (!txAbort && (document.getElementById('outLoop').checked || sosActive));
+
+  stopAllTx();
+}
+
+let sosActive = false;
+function stopAllTx() {
+  txAbort = true;
+  txRunning = false;
+  sosActive = false;
+  setTxOutputs(false);
+  stopToneOsc();
+  releaseTorch();
+  document.getElementById('strobeOverlay').classList.remove('active');
+  document.getElementById('txLamp').classList.remove('lit');
+  document.getElementById('globalLed').classList.remove('tx');
+  const btn = document.getElementById('txPlayBtn');
+  btn.textContent = '▶ ИЗПРАТИ СИГНАЛ';
+  btn.classList.remove('red'); btn.classList.add('green');
+}
+
+document.getElementById('panicSosBtn').addEventListener('click', () => {
+  if (sosActive) { stopAllTx(); return; }
+  sosActive = true;
+  document.getElementById('outSound').checked = true;
+  syncTogglePill(document.getElementById('outSound'));
+  startTransmit('... --- ...', '🚨 SOS 🚨');
+});
+
+/* ---------- WAV EXPORT ---------- */
+function exportWav() {
+  const morse = txMorseEl.value.trim();
+  if (!morse) { showToast('Няма морзов код за експорт'); return; }
+  const sampleRate = 22050;
+  const sched = buildSchedule(morse);
+  const totalSec = sched.reduce((a, b) => a + b.ms, 0) / 1000 + 0.3;
+  const numSamples = Math.ceil(totalSec * sampleRate);
+  const buffer = new ArrayBuffer(44 + numSamples * 2);
+  const view = new DataView(buffer);
+
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + numSamples * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, numSamples * 2, true);
+
+  let sampleIdx = Math.floor(0.1 * sampleRate);
+  const ramp = Math.floor(0.005 * sampleRate);
+  for (const step of sched) {
+    const count = Math.floor((step.ms / 1000) * sampleRate);
+    for (let i = 0; i < count && sampleIdx < numSamples; i++, sampleIdx++) {
+      let val = 0;
+      if (step.type === 'on') {
+        let env = 1;
+        if (i < ramp) env = i / ramp;
+        else if (i > count - ramp) env = (count - i) / ramp;
+        const t = sampleIdx / sampleRate;
+        const phase = 2 * Math.PI * state.freq * t;
+        if (state.wave === 'square') val = Math.sign(Math.sin(phase)) * 0.55;
+        else if (state.wave === 'triangle') val = (2 / Math.PI) * Math.asin(Math.sin(phase)) * 0.8;
+        else if (state.wave === 'sawtooth') val = (2 * ((t * state.freq) % 1) - 1) * 0.5;
+        else val = Math.sin(phase) * 0.8;
+        val *= env;
+      }
+      view.setInt16(44 + sampleIdx * 2, Math.max(-1, Math.min(1, val)) * 32767, true);
+    }
+  }
+
+  const blob = new Blob([buffer], { type: 'audio/wav' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `morse_${Date.now()}.wav`;
+  a.click();
+  showToast('WAV аудио файлът е изтеглен!');
+}
+
+/* ---------- HISTORY ---------- */
+function addHistory(text, morse, alpha) {
+  const now = new Date();
+  const time = now.toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' });
+  state.history.unshift({ text, morse, alpha, time });
+  if (state.history.length > 25) state.history.pop();
+  saveState();
+  renderHistory();
+}
+
+function renderHistory() {
+  const box = document.getElementById('historyList');
+  if (!state.history.length) {
+    box.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;">Все още няма записани предавания.</div>';
+    return;
+  }
+  box.innerHTML = state.history.map((h, i) => `
+    <div class="history-item">
+      <div style="min-width:0;flex:1;">
+        <div class="history-txt">${escapeHtml(h.text)}</div>
+        <div class="history-meta" style="font-family:var(--font-mono);color:var(--amber);">${escapeHtml(h.morse.slice(0, 48))}${h.morse.length > 48 ? '…' : ''}</div>
+        <div class="history-meta">${h.time} · ${h.alpha === 'cyrillic' ? 'Кирилица' : 'Латиница'}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn sm" onclick="loadHistoryItem(${i})">↩ Зареди</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadHistoryItem(idx) {
+  const h = state.history[idx];
+  if (!h) return;
+  setAlphabet(h.alpha);
+  txTextEl.value = h.text;
+  txMorseEl.value = h.morse;
+  updateTxEta();
+  showToast('Заредено от историята');
+}
+function clearHistory() { state.history = []; saveState(); renderHistory(); }
+function escapeHtml(s) { return s.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+/* ---------- QUICK PLAY HELPER (for Reference, Koch, Drill) ---------- */
+let quickAbort = false;
+async function playMorseQuick(morse, charWpm = state.wpm, effWpm = state.farnsworth) {
+  quickAbort = true;
+  await sleep(15);
+  quickAbort = false;
+  const ctx = getAudioCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = state.wave;
+  osc.frequency.value = state.freq;
+  gain.gain.value = 0.0001;
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start();
+
+  const sched = buildSchedule(morse, charWpm, effWpm);
+  for (const step of sched) {
+    if (quickAbort) break;
+    const now = ctx.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(step.type === 'on' ? 0.32 : 0.0001, now, 0.003);
+    await sleep(step.ms);
+  }
+  try { gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.003); await sleep(20); osc.stop(); } catch (e) {}
+}
+
+function playTextQuick(text, alpha = state.alphabet) {
+  const m = textToMorse(text, alpha);
+  if (m) playMorseQuick(m);
+}
+
+/* ==========================================================
+   TAB 2: TELEGRAPH KEYER (STRAIGHT + IAMBIC PADDLE + DRILL)
+   ========================================================== */
+let keyerMode = 'straight';
+let keyWpm = 15;
+let keyDotMs = 80;
+let keyDownTime = 0;
+let keyIsDown = false;
+let keyCharTimer = null;
+let keyWordTimer = null;
+let keyCurSymbol = '';
+let keyMorseStream = '';
+let keyDecodedText = '';
+let keyOsc = null, keyGain = null;
+let keyRhythmRaf = null;
+
+function setKeyerMode(mode) {
+  keyerMode = mode;
+  document.getElementById('kmStraight').classList.toggle('active', mode === 'straight');
+  document.getElementById('kmPaddle').classList.toggle('active', mode === 'paddle');
+  document.getElementById('kmDrill').classList.toggle('active', mode === 'drill');
+
+  document.getElementById('straightPadWrap').classList.toggle('hidden', mode === 'paddle');
+  document.getElementById('paddlePadWrap').classList.toggle('hidden', mode !== 'paddle');
+  document.getElementById('keyDrillBox').classList.toggle('hidden', mode !== 'drill');
+  if (mode === 'drill') nextDrillWord();
+}
+
+function updateKeyerSpeed() {
+  keyWpm = parseInt(document.getElementById('rngKeyWpm').value, 10);
+  keyDotMs = Math.round(1200 / keyWpm);
+  document.getElementById('lblKeyWpm').textContent = `${keyWpm} WPM (точка ~${keyDotMs} ms)`;
+  document.getElementById('paddleWpmInfo').textContent = `${keyWpm} WPM`;
+}
+
+function keyToneOn() {
+  const ctx = getAudioCtx();
+  if (!keyOsc) {
+    keyOsc = ctx.createOscillator();
+    keyGain = ctx.createGain();
+    keyOsc.type = state.wave;
+    keyOsc.frequency.value = state.freq;
+    keyGain.gain.value = 0.0001;
+    keyOsc.connect(keyGain); keyGain.connect(ctx.destination);
+    keyOsc.start();
+  }
+  keyOsc.type = state.wave;
+  keyOsc.frequency.value = state.freq;
+  keyGain.gain.cancelScheduledValues(ctx.currentTime);
+  keyGain.gain.setTargetAtTime(0.35, ctx.currentTime, 0.003);
+  document.getElementById('globalLed').classList.add('tx');
+}
+function keyToneOff() {
+  if (keyGain && audioCtx) {
+    keyGain.gain.cancelScheduledValues(audioCtx.currentTime);
+    keyGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.003);
+  }
+  document.getElementById('globalLed').classList.remove('tx');
+}
+
+function pushKeyElement(el) {
+  clearTimeout(keyCharTimer);
+  clearTimeout(keyWordTimer);
+  keyCurSymbol += el;
+  renderKeyerOut();
+
+  keyCharTimer = setTimeout(() => {
+    commitKeyChar();
+    keyWordTimer = setTimeout(() => {
+      if (keyDecodedText && !keyDecodedText.endsWith(' ')) {
+        keyDecodedText += ' ';
+        keyMorseStream += ' / ';
+        renderKeyerOut();
+      }
+    }, keyDotMs * 4.5);
+  }, keyDotMs * 2.6);
+}
+
+function commitKeyChar() {
+  if (!keyCurSymbol) return;
+  const rev = getRevMap();
+  const ch = rev[keyCurSymbol] || '?';
+  keyMorseStream += (keyMorseStream && !keyMorseStream.endsWith(' ') ? ' ' : '') + keyCurSymbol;
+  keyDecodedText += ch;
+  keyCurSymbol = '';
+  renderKeyerOut();
+  if (keyerMode === 'drill') evaluateDrillProgress();
+}
+
+function renderKeyerOut() {
+  document.getElementById('keyMorseOut').textContent = (keyMorseStream + ' ' + keyCurSymbol).trim();
+  document.getElementById('keyTextOut').textContent = keyDecodedText;
+  document.getElementById('keyLiveSymbol').textContent = keyCurSymbol || '—';
+}
+
+function clearKeyer() {
+  clearTimeout(keyCharTimer); clearTimeout(keyWordTimer);
+  keyCurSymbol = ''; keyMorseStream = ''; keyDecodedText = '';
+  renderKeyerOut();
+}
+
+function sendKeyerToTx() {
+  if (!keyDecodedText.trim()) { showToast('Няма изписан текст'); return; }
+  txTextEl.value = keyDecodedText.trim();
+  txMorseEl.value = textToMorse(txTextEl.value);
+  updateTxEta();
+  switchTab('tx');
+  showToast('Прехвърлено към Преводача');
+}
+
+// Straight key handlers
+const straightBtn = document.getElementById('straightKeyBtn');
+function straightDown(e) {
+  if (e) e.preventDefault();
+  if (keyIsDown) return;
+  keyIsDown = true;
+  keyDownTime = performance.now();
+  straightBtn.classList.add('pressed');
+  clearTimeout(keyCharTimer); clearTimeout(keyWordTimer);
+  keyToneOn();
+  const fill = document.getElementById('keyRhythmFill');
+  const dashThreshold = keyDotMs * 2.1;
+  const tick = () => {
+    if (!keyIsDown) return;
+    const dt = performance.now() - keyDownTime;
+    const pct = Math.min(100, (dt / (dashThreshold * 3)) * 100);
+    fill.style.width = pct + '%';
+    fill.classList.toggle('dash', dt >= dashThreshold);
+    keyRhythmRaf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+function straightUp(e) {
+  if (e) e.preventDefault();
+  if (!keyIsDown) return;
+  keyIsDown = false;
+  cancelAnimationFrame(keyRhythmRaf);
+  straightBtn.classList.remove('pressed');
+  keyToneOff();
+  document.getElementById('keyRhythmFill').style.width = '0%';
+  const dt = performance.now() - keyDownTime;
+  const el = dt >= keyDotMs * 2.1 ? '-' : '.';
+  pushKeyElement(el);
+}
+straightBtn.addEventListener('pointerdown', straightDown);
+window.addEventListener('pointerup', () => { if (keyIsDown) straightUp(); });
+
+// Iambic Paddle Engine
+let paddleDitHeld = false, paddleDahHeld = false, paddleBusy = false, paddleLast = '';
+const ditBtn = document.getElementById('paddleDitBtn');
+const dahBtn = document.getElementById('paddleDahBtn');
+
+async function runPaddleLoop() {
+  if (paddleBusy) return;
+  paddleBusy = true;
+  while (paddleDitHeld || paddleDahHeld) {
+    let next = '';
+    if (paddleDitHeld && paddleDahHeld) next = (paddleLast === '.') ? '-' : '.';
+    else if (paddleDitHeld) next = '.';
+    else if (paddleDahHeld) next = '-';
+    paddleLast = next;
+    const dur = next === '.' ? keyDotMs : keyDotMs * 3;
+    keyToneOn();
+    await sleep(dur);
+    keyToneOff();
+    pushKeyElement(next);
+    await sleep(keyDotMs);
+  }
+  paddleBusy = false;
+}
+
+ditBtn.addEventListener('pointerdown', e => { e.preventDefault(); paddleDitHeld = true; ditBtn.classList.add('pressed'); runPaddleLoop(); });
+dahBtn.addEventListener('pointerdown', e => { e.preventDefault(); paddleDahHeld = true; dahBtn.classList.add('pressed'); runPaddleLoop(); });
+window.addEventListener('pointerup', () => {
+  paddleDitHeld = false; paddleDahHeld = false;
+  ditBtn.classList.remove('pressed'); dahBtn.classList.remove('pressed');
+});
+
+// Keyboard shortcuts for Keyer
+window.addEventListener('keydown', e => {
+  if (document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+  if (!document.getElementById('tab-keyer').classList.contains('active')) return;
+  if (e.code === 'Space' && keyerMode !== 'paddle') { e.preventDefault(); straightDown(); }
+  if (keyerMode === 'paddle') {
+    if ((e.key === 'z' || e.key === 'Z' || e.code === 'ArrowLeft') && !paddleDitHeld) { e.preventDefault(); paddleDitHeld = true; ditBtn.classList.add('pressed'); runPaddleLoop(); }
+    if ((e.key === 'x' || e.key === 'X' || e.code === 'ArrowRight') && !paddleDahHeld) { e.preventDefault(); paddleDahHeld = true; dahBtn.classList.add('pressed'); runPaddleLoop(); }
+  }
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space' && keyIsDown) straightUp();
+  if (e.key === 'z' || e.key === 'Z' || e.code === 'ArrowLeft') { paddleDitHeld = false; ditBtn.classList.remove('pressed'); }
+  if (e.key === 'x' || e.key === 'X' || e.code === 'ArrowRight') { paddleDahHeld = false; dahBtn.classList.remove('pressed'); }
+});
+
+// Keying Practice Drill
+const DRILL_WORDS_LATIN = ['SOS','CQ','OK','73','QTH','QSL','TEST','RADIO','MORSE','HELP','HELLO','ROGER','LZ1','END'];
+const DRILL_WORDS_CYR = ['СОС','ДА','НЕ','МИР','ДОМ','ДЕН','ПЪТ','КОД','ЗОВ','ТУК','ЧАС','РАДИО'];
+let drillWord = 'SOS';
+let drillStartTime = 0;
+
+function nextDrillWord() {
+  const pool = state.alphabet === 'cyrillic' ? DRILL_WORDS_CYR : DRILL_WORDS_LATIN;
+  drillWord = pool[Math.floor(Math.random() * pool.length)];
+  document.getElementById('drillTarget').textContent = drillWord;
+  document.getElementById('drillHint').textContent = textToMorse(drillWord);
+  document.getElementById('drillFeedback').innerHTML = 'Започни да предаваш сигнала...';
+  clearKeyer();
+  drillStartTime = 0;
+}
+
+function evaluateDrillProgress() {
+  if (!drillStartTime) drillStartTime = performance.now();
+  const typed = keyDecodedText.replace(/\s+/g, '').toUpperCase();
+  const fb = document.getElementById('drillFeedback');
+  if (typed === drillWord) {
+    const sec = Math.max(0.5, (performance.now() - drillStartTime) / 1000);
+    const estWpm = Math.round((drillWord.length / 5) / (sec / 60));
+    fb.innerHTML = `<span style="color:var(--green);">✅ Перфектно! "${drillWord}" за ${sec.toFixed(1)} сек (~${estWpm} WPM)</span>`;
+    setTimeout(nextDrillWord, 1800);
+  } else if (drillWord.startsWith(typed)) {
+    fb.innerHTML = `<span style="color:var(--accent);">Добре: <strong>${typed}</strong> / ${drillWord}</span>`;
+  } else {
+    fb.innerHTML = `<span style="color:var(--red);">Грешка: изчука "${typed}", очаква се "${drillWord}"</span>`;
+  }
+}
+
+/* ==========================================================
+   TAB 3: RECEIVER (MIC + CAMERA + OFFLINE AUDIO FILE DECODER)
+   ========================================================== */
+let rxActive = false;
+let rxMode = null; // 'mic' | 'cam' | 'sim'
+let rxStream = null;
+let rxAnalyser = null;
+let rxRaf = null;
+let rxSignalOn = false;
+let rxLastChange = 0;
+let rxCurSym = '';
+let rxMorseStr = '';
+let rxDecodedText = '';
+let rxWaveHistory = new Array(120).fill(0);
+
+function checkRxHttpsStatus() {
+  const proto = location.protocol;
+  const secure = proto === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  const alertEl = document.getElementById('rxHttpsAlert');
+  if (!secure) {
+    document.getElementById('rxProtoLabel').textContent = proto;
+    alertEl.classList.remove('hidden');
+  } else {
+    alertEl.classList.add('hidden');
+  }
+}
+
+function updateRxFilterLabel() {
+  const v = document.getElementById('selRxFilter').value;
+  document.getElementById('lblRxFilter').textContent = v === 'auto' ? 'Авто (Пик)' : v + ' Hz';
+}
+
+function clearRxOut() {
+  rxCurSym = ''; rxMorseStr = ''; rxDecodedText = '';
+  document.getElementById('rxMorseOut').textContent = '';
+  document.getElementById('rxTextOut').textContent = '';
+  document.getElementById('rxErrorBox').classList.add('hidden');
+  document.getElementById('rxInfoBox').classList.add('hidden');
+}
+
+function sendRxToTx() {
+  if (!rxDecodedText.trim()) { showToast('Няма декодиран текст'); return; }
+  txTextEl.value = rxDecodedText.trim();
+  txMorseEl.value = textToMorse(txTextEl.value);
+  updateTxEta();
+  switchTab('tx');
+}
+
+function showRxError(msg) {
+  const box = document.getElementById('rxErrorBox');
+  box.textContent = msg;
+  box.classList.remove('hidden');
+}
+
+function processRxSignalLevel(level, peakFreq = 0) {
+  const thresh = parseInt(document.getElementById('rngRxThresh').value, 10);
+  const wpm = parseInt(document.getElementById('rngRxWpm').value, 10);
+  const dotMs = 1200 / wpm;
+  const now = performance.now();
+  const isOn = level >= thresh;
+
+  document.getElementById('rxLevelBadge').textContent = `Ниво: ${Math.round(level)}${peakFreq ? ' · ' + Math.round(peakFreq) + ' Hz' : ''}`;
+  document.getElementById('rxStateBadge').textContent = isOn ? '🟢 СИГНАЛ' : '● СЛУШАНЕ';
+  document.getElementById('globalLed').classList.toggle('rx', isOn);
+
+  rxWaveHistory.push(level);
+  if (rxWaveHistory.length > 120) rxWaveHistory.shift();
+  drawRxCanvas(thresh);
+
+  if (isOn !== rxSignalOn) {
+    const dur = now - rxLastChange;
+    if (rxLastChange > 0 && dur > 25) {
+      if (rxSignalOn) {
+        // Was ON -> decide dot or dash
+        rxCurSym += (dur >= dotMs * 2.0) ? '-' : '.';
+      } else {
+        // Was OFF -> decide gap
+        if (dur >= dotMs * 5.2 && rxCurSym) {
+          commitRxChar();
+          rxMorseStr += ' / ';
+          rxDecodedText += ' ';
+        } else if (dur >= dotMs * 2.2 && rxCurSym) {
+          commitRxChar();
+        }
+      }
+      renderRxText();
+    }
+    rxSignalOn = isOn;
+    rxLastChange = now;
+  } else if (!isOn && rxCurSym && (now - rxLastChange) > dotMs * 2.8) {
+    commitRxChar();
+    renderRxText();
+  }
+}
+
+function commitRxChar() {
+  if (!rxCurSym) return;
+  const rev = getRevMap();
+  rxMorseStr += (rxMorseStr && !rxMorseStr.endsWith(' ') ? ' ' : '') + rxCurSym;
+  rxDecodedText += rev[rxCurSym] || '?';
+  rxCurSym = '';
+}
+function renderRxText() {
+  document.getElementById('rxMorseOut').textContent = (rxMorseStr + ' ' + rxCurSym).trim();
+  document.getElementById('rxTextOut').textContent = rxDecodedText;
+}
+
+function drawRxCanvas(thresh) {
+  const c = document.getElementById('rxCanvas');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  ctx.fillStyle = '#050914';
+  ctx.fillRect(0, 0, w, h);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+  ctx.lineWidth = 1;
+  for (let y = 40; y < h; y += 45) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+
+  // Threshold line
+  const ty = h - (thresh / 255) * (h - 20) - 10;
+  ctx.strokeStyle = '#f59e0b';
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(0, ty); ctx.lineTo(w, ty); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Signal curve
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  rxWaveHistory.forEach((v, i) => {
+    const x = (i / (rxWaveHistory.length - 1)) * w;
+    const y = h - (Math.min(255, v) / 255) * (h - 20) - 10;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+async function toggleRxMic() {
+  if (rxActive && rxMode === 'mic') { stopAllRx(); return; }
+  stopAllRx();
+  document.getElementById('rxErrorBox').classList.add('hidden');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showRxError('Браузърът блокира микрофона. Отвори приложението през HTTPS (напр. GitHub Pages) или localhost.');
+    return;
+  }
+  try {
+    rxStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const ctx = getAudioCtx();
+    const src = ctx.createMediaStreamSource(rxStream);
+    rxAnalyser = ctx.createAnalyser();
+    rxAnalyser.fftSize = 2048;
+    rxAnalyser.smoothingTimeConstant = 0.25;
+    src.connect(rxAnalyser);
+
+    rxActive = true; rxMode = 'mic'; rxSignalOn = false; rxLastChange = performance.now();
+    document.getElementById('btnRxStop').classList.remove('hidden');
+    document.getElementById('rxVideo').style.display = 'none';
+    document.getElementById('rxReticle').style.display = 'none';
+    document.getElementById('rxCanvas').style.display = 'block';
+
+    const bins = new Uint8Array(rxAnalyser.frequencyBinCount);
+    const binHz = ctx.sampleRate / rxAnalyser.fftSize;
+
+    const loop = () => {
+      if (!rxActive || rxMode !== 'mic') return;
+      rxAnalyser.getByteFrequencyData(bins);
+      const filterVal = document.getElementById('selRxFilter').value;
+      let startBin, endBin;
+      if (filterVal === 'auto') {
+        startBin = Math.floor(300 / binHz);
+        endBin = Math.min(bins.length - 1, Math.ceil(1500 / binHz));
+      } else {
+        const target = parseInt(filterVal, 10);
+        startBin = Math.max(1, Math.floor((target - 90) / binHz));
+        endBin = Math.min(bins.length - 1, Math.ceil((target + 90) / binHz));
+      }
+      let peakVal = 0, peakIdx = startBin;
+      for (let i = startBin; i <= endBin; i++) {
+        if (bins[i] > peakVal) { peakVal = bins[i]; peakIdx = i; }
+      }
+      processRxSignalLevel(peakVal, peakIdx * binHz);
+      rxRaf = requestAnimationFrame(loop);
+    };
+    loop();
+  } catch (e) {
+    showRxError('Достъпът до микрофона е отказан. Провери HTTPS адреса и разрешенията на браузъра.');
+  }
+}
+
+async function toggleRxCam() {
+  if (rxActive && rxMode === 'cam') { stopAllRx(); return; }
+  stopAllRx();
+  document.getElementById('rxErrorBox').classList.add('hidden');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showRxError('Камерата изисква HTTPS адрес (напр. GitHub Pages).');
+    return;
+  }
+  try {
+    rxStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: 320, height: 240 } });
+    const video = document.getElementById('rxVideo');
+    video.srcObject = rxStream;
+    await video.play();
+
+    rxActive = true; rxMode = 'cam'; rxSignalOn = false; rxLastChange = performance.now();
+    document.getElementById('btnRxStop').classList.remove('hidden');
+    video.style.display = 'block';
+    document.getElementById('rxReticle').style.display = 'block';
+    document.getElementById('rxCanvas').style.display = 'none';
+
+    const off = document.createElement('canvas');
+    off.width = 64; off.height = 64;
+    const octx = off.getContext('2d', { willReadFrequently: true });
+
+    const loop = () => {
+      if (!rxActive || rxMode !== 'cam') return;
+      octx.drawImage(video, video.videoWidth * 0.38, video.videoHeight * 0.38, video.videoWidth * 0.24, video.videoHeight * 0.24, 0, 0, 64, 64);
+      const data = octx.getImageData(0, 0, 64, 64).data;
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 4) sum += 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+      const avg = sum / (data.length / 4);
+      processRxSignalLevel(avg, 0);
+      rxRaf = requestAnimationFrame(loop);
+    };
+    loop();
+  } catch (e) {
+    showRxError('Достъпът до камерата е отказан. Провери HTTPS адреса и разрешенията.');
+  }
+}
+
+function calibrateRxNoise() {
+  if (!rxWaveHistory.length) return;
+  const recent = rxWaveHistory.slice(-30);
+  const avg = recent.reduce((a, b) => a + b, 0) / recent.length;
+  const newThresh = Math.min(235, Math.max(25, Math.round(avg + 32)));
+  document.getElementById('rngRxThresh').value = newThresh;
+  document.getElementById('lblRxThresh').textContent = newThresh;
+  showToast('Прагът е калибриран на ' + newThresh);
+}
+
+function stopAllRx() {
+  rxActive = false; rxMode = null;
+  cancelAnimationFrame(rxRaf);
+  if (rxStream) { rxStream.getTracks().forEach(t => t.stop()); rxStream = null; }
+  document.getElementById('btnRxStop').classList.add('hidden');
+  document.getElementById('rxVideo').style.display = 'none';
+  document.getElementById('rxReticle').style.display = 'none';
+  document.getElementById('rxCanvas').style.display = 'block';
+  document.getElementById('rxStateBadge').textContent = '● ИЗЧАКВАНЕ';
+  document.getElementById('globalLed').classList.remove('rx');
+}
+
+/* ---------- OFFLINE AUDIO FILE DECODER (NEW v2) ---------- */
+async function decodeAudioFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  stopAllRx();
+  clearRxOut();
+  const infoBox = document.getElementById('rxInfoBox');
+  infoBox.textContent = `⏳ Анализирам аудио файла "${file.name}"...`;
+  infoBox.classList.remove('hidden');
+
+  try {
+    const arr = await file.arrayBuffer();
+    const ctx = getAudioCtx();
+    const audioBuf = await ctx.decodeAudioData(arr);
+    const ch = audioBuf.getChannelData(0);
+    const sr = audioBuf.sampleRate;
+
+    // 10ms RMS envelope
+    const win = Math.max(1, Math.floor(sr * 0.01));
+    const env = [];
+    let maxRms = 0;
+    for (let i = 0; i < ch.length; i += win) {
+      let s = 0;
+      const end = Math.min(ch.length, i + win);
+      for (let j = i; j < end; j++) s += ch[j] * ch[j];
+      const rms = Math.sqrt(s / (end - i));
+      env.push(rms);
+      if (rms > maxRms) maxRms = rms;
+    }
+
+    if (maxRms < 0.005) {
+      infoBox.classList.add('hidden');
+      showRxError('Файлът е твърде тих или не съдържа сигнал.');
+      input.value = '';
+      return;
+    }
+
+    // Threshold at 35% of peak RMS
+    const thresh = maxRms * 0.35;
+    const runs = [];
+    let curState = env[0] >= thresh;
+    let curLen = 1;
+    for (let i = 1; i < env.length; i++) {
+      const st = env[i] >= thresh;
+      if (st === curState) curLen++;
+      else {
+        runs.push({ on: curState, ms: curLen * 10 });
+        curState = st; curLen = 1;
+      }
+    }
+    runs.push({ on: curState, ms: curLen * 10 });
+
+    const onRuns = runs.filter(r => r.on && r.ms >= 20).map(r => r.ms).sort((a, b) => a - b);
+    if (!onRuns.length) {
+      infoBox.classList.add('hidden');
+      showRxError('Не са открити морзови импулси в този файл.');
+      input.value = '';
+      return;
+    }
+
+    // Estimate dot duration from lower quartile of ON pulses
+    const dotEst = onRuns[Math.floor(onRuns.length * 0.25)];
+    const dashCut = dotEst * 2.0;
+    const charGapCut = dotEst * 2.1;
+    const wordGapCut = dotEst * 5.2;
+
+    let morse = '';
+    for (const r of runs) {
+      if (r.on && r.ms >= 20) {
+        morse += r.ms >= dashCut ? '-' : '.';
+      } else if (!r.on && morse.length > 0) {
+        if (r.ms >= wordGapCut) morse += ' / ';
+        else if (r.ms >= charGapCut) morse += ' ';
+      }
+    }
+    morse = morse.replace(/\s+\/\s+/g, ' / ').replace(/\s+/g, ' ').trim();
+    const decoded = morseToText(morse, state.alphabet);
+    rxMorseStr = morse;
+    rxDecodedText = decoded;
+    renderRxText();
+
+    // Draw envelope preview on canvas
+    rxWaveHistory = [];
+    const step = Math.max(1, Math.floor(env.length / 120));
+    for (let i = 0; i < env.length && rxWaveHistory.length < 120; i += step) {
+      rxWaveHistory.push((env[i] / maxRms) * 230);
+    }
+    drawRxCanvas(80);
+
+    const estWpm = Math.round(1200 / dotEst);
+    infoBox.innerHTML = `✅ Декодиран файл <strong>${escapeHtml(file.name)}</strong> · Открита скорост: ~<strong>${estWpm} WPM</strong>`;
+  } catch (e) {
+    infoBox.classList.add('hidden');
+    showRxError('Неуспешно декодиране на аудио файла. Опитай с .WAV или .MP3 запис.');
+  }
+  input.value = '';
+}
+
+async function runRxSimulation() {
+  stopAllRx(); clearRxOut();
+  rxActive = true; rxMode = 'sim';
+  document.getElementById('btnRxStop').classList.remove('hidden');
+  document.getElementById('rxCanvas').style.display = 'block';
+  const msg = state.alphabet === 'cyrillic' ? 'ПРИВЕТ' : 'SOS OK 73';
+  const m = textToMorse(msg);
+  const sched = buildSchedule(m, 15, 15);
+  document.getElementById('rngRxWpm').value = 15;
+  document.getElementById('lblRxWpm').textContent = '15 WPM';
+  document.getElementById('rngRxThresh').value = 90;
+  document.getElementById('lblRxThresh').textContent = '90';
+  rxSignalOn = false; rxLastChange = performance.now();
+
+  for (const step of sched) {
+    if (!rxActive || rxMode !== 'sim') break;
+    const end = performance.now() + step.ms;
+    while (performance.now() < end && rxActive && rxMode === 'sim') {
+      const val = step.type === 'on' ? 185 + Math.random() * 25 : 22 + Math.random() * 14;
+      processRxSignalLevel(val, step.type === 'on' ? state.freq : 0);
+      await sleep(16);
+    }
+  }
+  // Trailing pause to flush last char
+  const endWait = performance.now() + 350;
+  while (performance.now() < endWait && rxActive && rxMode === 'sim') {
+    processRxSignalLevel(20, 0);
+    await sleep(20);
+  }
+  stopAllRx();
+  showToast('Симулацията завърши!');
+}
+
+/* ==========================================================
+   TAB 4: KOCH TRAINER, CALLSIGNS & STATS
+   ========================================================== */
+function setTrainerView(v) {
+  document.getElementById('ktKoch').classList.toggle('active', v === 'koch');
+  document.getElementById('ktCalls').classList.toggle('active', v === 'calls');
+  document.getElementById('ktStats').classList.toggle('active', v === 'stats');
+  document.getElementById('trainerKochView').classList.toggle('hidden', v !== 'koch');
+  document.getElementById('trainerCallsView').classList.toggle('hidden', v !== 'calls');
+  document.getElementById('trainerStatsView').classList.toggle('hidden', v !== 'stats');
+  if (v === 'stats') renderKochStats();
+}
+
+function renderKochUI() {
+  const lvl = Math.max(2, Math.min(KOCH_ORDER.length, state.koch.level));
+  state.koch.level = lvl;
+  document.getElementById('kochLvlBadge').textContent = `НИВО ${lvl - 1} / ${KOCH_ORDER.length - 1}`;
+  const unlocked = KOCH_ORDER.slice(0, lvl);
+  const bar = document.getElementById('kochUnlockedBar');
+  bar.innerHTML = unlocked.map((ch, idx) => {
+    const code = LATIN_MAP[ch];
+    const isNew = idx === unlocked.length - 1;
+    return `<button class="koch-pill ${isNew ? 'new' : ''}" onclick="playMorseQuick('${code}', parseInt(document.getElementById('rngKochCharWpm').value), parseInt(document.getElementById('rngKochEffWpm').value))">
+      <span>${ch}</span> <span class="code">${code}</span>
+      <span style="font-size:0.68rem;color:var(--muted);font-weight:600;">${morseToPhonetic(code)}</span>
+    </button>`;
+  }).join('');
+}
+
+function changeKochLevel(delta) {
+  state.koch.level = Math.max(2, Math.min(KOCH_ORDER.length, state.koch.level + delta));
+  saveState();
+  renderKochUI();
+}
+
+function recordKochAttempt(expectedChar, isOk) {
+  state.koch.total++;
+  if (isOk) state.koch.correct++;
+  else state.koch.errors[expectedChar] = (state.koch.errors[expectedChar] || 0) + 1;
+
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.koch.lastDay !== today) {
+    const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    state.koch.streak = (state.koch.lastDay === yest) ? state.koch.streak + 1 : 1;
+    state.koch.lastDay = today;
+  }
+  saveState();
+}
+
+// Reflex Mode
+let reflexTarget = '';
+let reflexOk = 0, reflexTotal = 0;
+
+function stopKochSessions() {
+  quickAbort = true;
+  document.getElementById('kochReflexArea').classList.add('hidden');
+  document.getElementById('kochGroupArea').classList.add('hidden');
+}
+
+function startKochReflex() {
+  stopKochSessions();
+  reflexOk = 0; reflexTotal = 0;
+  document.getElementById('kochReflexArea').classList.remove('hidden');
+  const unlocked = KOCH_ORDER.slice(0, state.koch.level);
+  document.getElementById('reflexBtns').innerHTML = unlocked.map(ch =>
+    `<button class="btn" style="min-width:48px;font-family:var(--font-mono);font-size:1.1rem;" onclick="answerReflex('${ch}')">${ch}</button>`
+  ).join('');
+  nextReflexChar();
+}
+
+function nextReflexChar() {
+  const unlocked = KOCH_ORDER.slice(0, state.koch.level);
+  reflexTarget = unlocked[Math.floor(Math.random() * unlocked.length)];
+  document.getElementById('reflexScore').textContent = `${reflexOk} / ${reflexTotal} (${reflexTotal ? Math.round(reflexOk/reflexTotal*100) : 0}%)`;
+  playReflexCurrent();
+}
+
+function playReflexCurrent() {
+  const cw = parseInt(document.getElementById('rngKochCharWpm').value, 10);
+  const ew = parseInt(document.getElementById('rngKochEffWpm').value, 10);
+  playMorseQuick(LATIN_MAP[reflexTarget], cw, ew);
+}
+
+function answerReflex(ch) {
+  reflexTotal++;
+  const ok = ch === reflexTarget;
+  if (ok) reflexOk++;
+  recordKochAttempt(reflexTarget, ok);
+  const msg = document.getElementById('reflexMsg');
+  if (ok) {
+    msg.innerHTML = `<span style="color:var(--green);">✅ Вярно! ${reflexTarget} (${LATIN_MAP[reflexTarget]} · ${morseToPhonetic(LATIN_MAP[reflexTarget])})</span>`;
+  } else {
+    msg.innerHTML = `<span style="color:var(--red);">❌ Беше ${reflexTarget} (${LATIN_MAP[reflexTarget]} · ${morseToPhonetic(LATIN_MAP[reflexTarget])})</span>`;
+  }
+  setTimeout(nextReflexChar, 700);
+}
+
+// Group of 5 Mode
+let kochGroupAnswer = '';
+function startKochGroup() {
+  stopKochSessions();
+  document.getElementById('kochGroupArea').classList.remove('hidden');
+  document.getElementById('kochGroupInput').value = '';
+  document.getElementById('kochGroupResult').innerHTML = '';
+
+  const unlocked = KOCH_ORDER.slice(0, state.koch.level);
+  const groups = [];
+  for (let g = 0; g < 4; g++) {
+    let s = '';
+    for (let i = 0; i < 5; i++) s += unlocked[Math.floor(Math.random() * unlocked.length)];
+    groups.push(s);
+  }
+  kochGroupAnswer = groups.join(' ');
+  replayKochGroup();
+}
+
+function replayKochGroup() {
+  const cw = parseInt(document.getElementById('rngKochCharWpm').value, 10);
+  const ew = parseInt(document.getElementById('rngKochEffWpm').value, 10);
+  const m = textToMorse(kochGroupAnswer, 'latin');
+  playMorseQuick(m, cw, ew);
+}
+
+function checkKochGroup() {
+  const expected = kochGroupAnswer.replace(/\s+/g, '');
+  const got = document.getElementById('kochGroupInput').value.toUpperCase().replace(/\s+/g, '');
+  let hits = 0;
+  for (let i = 0; i < expected.length; i++) {
+    const ok = got[i] === expected[i];
+    if (ok) hits++;
+    recordKochAttempt(expected[i], ok);
+  }
+  const pct = Math.round((hits / expected.length) * 100);
+  let extra = '';
+  if (pct >= 90 && state.koch.level < KOCH_ORDER.length) {
+    state.koch.level++;
+    saveState();
+    renderKochUI();
+    extra = `<div style="margin-top:6px;color:var(--amber);font-weight:800;">🎉 Поздравления! Отключи ново ниво — новият символ е "${KOCH_ORDER[state.koch.level - 1]}"!</div>`;
+  }
+  document.getElementById('kochGroupResult').innerHTML = `
+    <div class="alert-box ${pct >= 90 ? 'ok' : 'warn'}">
+      Точност: <strong>${pct}%</strong> (${hits}/${expected.length})<br/>
+      Очаквано: <code>${kochGroupAnswer}</code><br/>
+      Въведено: <code>${got || '—'}</code>
+      ${extra}
+    </div>
+  `;
+}
+
+// Callsigns & Words Drill
+let currentCallTarget = '';
+let currentCallAlpha = 'latin';
+function generateCallsign() {
+  const prefixes = ['LZ1','LZ2','OK1','OK2','DL4','G3','W1','SP5','YU1','HA5'];
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const p = prefixes[Math.floor(Math.random() * prefixes.length)];
+  const len = Math.random() > 0.4 ? 3 : 2;
+  let suf = '';
+  for (let i = 0; i < len; i++) suf += letters[Math.floor(Math.random() * letters.length)];
+  return p + suf;
+}
+
+function startCallDrill() {
+  const type = document.getElementById('selCallType').value;
+  if (type === 'callsigns') {
+    currentCallTarget = generateCallsign();
+    currentCallAlpha = 'latin';
+  } else if (type === 'words') {
+    const pool = ['SOS','QTH','QSL','ROGER','ANTENNA','SIGNAL','RADIO','MORSE','BEACON','TEST','CQDX','73','POWER','FREQ'];
+    currentCallTarget = pool[Math.floor(Math.random() * pool.length)];
+    currentCallAlpha = 'latin';
+  } else {
+    const pool = ['ЗДРАВЕЙ','РАДИО','СИГНАЛ','КОД','МОРЗ','ПОМОЩ','ПРИЕМ','КРАЙ','ДОБРЕ','БЪЛГАРИЯ'];
+    currentCallTarget = pool[Math.floor(Math.random() * pool.length)];
+    currentCallAlpha = 'cyrillic';
+  }
+  document.getElementById('callInput').value = '';
+  document.getElementById('callResult').textContent = 'Слушай внимателно...';
+  replayCallDrill();
+}
+
+function replayCallDrill() {
+  if (!currentCallTarget) { startCallDrill(); return; }
+  playMorseQuick(textToMorse(currentCallTarget, currentCallAlpha), state.wpm, state.farnsworth);
+}
+
+function checkCallDrill() {
+  if (!currentCallTarget) return;
+  const val = document.getElementById('callInput').value.trim().toUpperCase();
+  const res = document.getElementById('callResult');
+  if (val === currentCallTarget) {
+    res.innerHTML = `<span style="color:var(--green);">✅ Браво! Вярно: ${currentCallTarget} (${textToMorse(currentCallTarget, currentCallAlpha)})</span>`;
+  } else {
+    res.innerHTML = `<span style="color:var(--red);">❌ Беше <strong>${currentCallTarget}</strong> (${textToMorse(currentCallTarget, currentCallAlpha)})</span>`;
+  }
+}
+
+function renderKochStats() {
+  document.getElementById('stLevel').textContent = state.koch.level;
+  document.getElementById('stTotal').textContent = state.koch.total;
+  const acc = state.koch.total ? Math.round((state.koch.correct / state.koch.total) * 100) : 0;
+  document.getElementById('stAcc').textContent = acc + '%';
+  document.getElementById('stStreak').textContent = state.koch.streak;
+
+  const errs = Object.entries(state.koch.errors).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const box = document.getElementById('weakCharsBox');
+  if (!errs.length) {
+    box.innerHTML = '<span style="color:var(--muted);font-size:0.84rem;">Няма записани грешки — отлична работа!</span>';
+  } else {
+    box.innerHTML = errs.map(([ch, cnt]) =>
+      `<button class="chip" style="border-color:var(--red);color:#fca5a5;" onclick="playMorseQuick('${LATIN_MAP[ch] || ''}')">${ch} (${LATIN_MAP[ch] || ''}) · ${cnt} грешки</button>`
+    ).join('');
+  }
+}
+
+function resetKochStats() {
+  state.koch = { level: 2, total: 0, correct: 0, streak: 0, lastDay: '', errors: {} };
+  saveState();
+  renderKochUI();
+  renderKochStats();
+  showToast('Прогресът по Кох е нулиран');
+}
+
+/* ==========================================================
+   TAB 5: REFERENCE, NATO, QUIZ & SETTINGS
+   ========================================================== */
+function setRefView(v) {
+  ['alpha','nato','quiz','tools'].forEach(id => {
+    document.getElementById('rt' + id.charAt(0).toUpperCase() + id.slice(1)).classList.toggle('active', id === v);
+    document.getElementById('ref' + id.charAt(0).toUpperCase() + id.slice(1) + 'View').classList.toggle('hidden', id !== v);
+  });
+  if (v === 'quiz' && !quizAnswer) nextQuizQuestion();
+}
+
+function renderReferenceGrid() {
+  const cat = document.getElementById('refCat').value;
+  const q = document.getElementById('refSearch').value.trim().toUpperCase();
+  const items = [];
+  if (cat === 'all' || cat === 'latin') {
+    for (const [k, v] of Object.entries(LATIN_MAP)) if (/^[A-Z]$/.test(k)) items.push({ k, v, tag: 'ITU' });
+  }
+  if (cat === 'all' || cat === 'cyrillic') {
+    for (const [k, v] of Object.entries(CYRILLIC_MAP)) if (/^[А-Я]$/.test(k)) items.push({ k, v, tag: 'БГ' });
+  }
+  if (cat === 'all' || cat === 'digits') {
+    for (const [k, v] of Object.entries(LATIN_MAP)) if (/^[0-9]$/.test(k)) items.push({ k, v, tag: '0-9' });
+  }
+  if (cat === 'all' || cat === 'punct') {
+    for (const [k, v] of Object.entries(LATIN_MAP)) if (!/^[A-Z0-9]$/.test(k)) items.push({ k, v, tag: 'Знак' });
+  }
+
+  const filtered = q ? items.filter(it => it.k.includes(q) || it.v.includes(q)) : items;
+  document.getElementById('refGrid').innerHTML = filtered.map(it => `
+    <div class="ref-card" onclick="playMorseQuick('${it.v}')">
+      <div class="ch">${escapeHtml(it.k)}</div>
+      <div class="mc">${it.v}</div>
+      <div class="ph">${morseToPhonetic(it.v)}</div>
+    </div>
+  `).join('');
+}
+
+function renderNatoAndQ() {
+  document.getElementById('qCodesGrid').innerHTML = Q_CODES.map(q => {
+    const m = textToMorse(q.code, 'latin');
+    return `<div class="ref-card" onclick="playMorseQuick('${m}')">
+      <div class="ch" style="font-size:1.1rem;color:var(--accent);">${q.code}</div>
+      <div class="mc" style="font-size:0.82rem;">${m}</div>
+      <div class="ph">${q.meaning}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('natoTableBody').innerHTML = NATO_LIST.map(([ch, word, bg]) => `
+    <tr style="cursor:pointer;" onclick="playMorseQuick('${LATIN_MAP[ch]}')">
+      <td><strong>${ch}</strong></td>
+      <td style="color:var(--accent);font-weight:700;">${word}</td>
+      <td style="font-family:var(--font-mono);color:var(--amber);font-weight:800;">${LATIN_MAP[ch]}</td>
+      <td style="color:var(--muted);">${bg}</td>
+    </tr>
+  `).join('');
+}
+
+// Audio Quiz
+let quizAnswer = '';
+let quizCode = '';
+let quizScore = 0, quizStreak = 0;
+
+function nextQuizQuestion() {
+  const cat = document.getElementById('quizCat').value;
+  let pool = [];
+  if (cat === 'latin') pool = Object.entries(LATIN_MAP).filter(([k]) => /^[A-Z]$/.test(k));
+  else if (cat === 'cyrillic') pool = Object.entries(CYRILLIC_MAP).filter(([k]) => /^[А-Я]$/.test(k));
+  else if (cat === 'digits') pool = Object.entries(LATIN_MAP).filter(([k]) => /^[0-9]$/.test(k));
+  else pool = Object.entries(LATIN_MAP).filter(([k]) => /^[A-Z0-9]$/.test(k));
+
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  quizAnswer = target[0]; quizCode = target[1];
+
+  const opts = [quizAnswer];
+  while (opts.length < 4) {
+    const r = pool[Math.floor(Math.random() * pool.length)][0];
+    if (!opts.includes(r)) opts.push(r);
+  }
+  opts.sort(() => Math.random() - 0.5);
+
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('quizOptions').innerHTML = opts.map(o =>
+    `<button class="quiz-opt" onclick="checkQuizOption(this, '${o}')">${o}</button>`
+  ).join('');
+  playQuizSound();
+}
+
+function playQuizSound() {
+  if (quizCode) playMorseQuick(quizCode);
+}
+
+function checkQuizOption(btn, chosen) {
+  document.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+  if (chosen === quizAnswer) {
+    btn.classList.add('correct');
+    quizScore += 10; quizStreak++;
+    document.getElementById('quizFeedback').innerHTML = `<span style="color:var(--green);">✅ Браво! ${quizAnswer} = ${quizCode} (${morseToPhonetic(quizCode)})</span>`;
+  } else {
+    btn.classList.add('wrong');
+    quizStreak = 0;
+    document.getElementById('quizFeedback').innerHTML = `<span style="color:var(--red);">❌ Беше ${quizAnswer} = ${quizCode} (${morseToPhonetic(quizCode)})</span>`;
+  }
+  document.getElementById('quizScoreLbl').textContent = `Точки: ${quizScore} · Серия: ${quizStreak} 🔥`;
+  setTimeout(nextQuizQuestion, 1100);
+}
+
+/* ---------- BACKUP / RESTORE ---------- */
+function exportBackupJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `morse_pro_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  showToast('Backup файлът е изтеглен!');
+}
+
+function importBackupJson(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      state = { ...state, ...data, koch: { ...state.koch, ...(data.koch || {}) } };
+      saveState();
+      applySavedStateToUI();
+      showToast('Настройките и прогресът са възстановени!');
+    } catch (e) { showToast('Невалиден Backup файл'); }
+  };
+  reader.readAsText(f);
+  input.value = '';
+}
+
+/* ---------- PWA REGISTRATION & INSTALL ---------- */
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById('installPwaBtn').classList.remove('hidden');
+});
+
+document.getElementById('installPwaBtn').addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  document.getElementById('installPwaBtn').classList.add('hidden');
+});
+
+function initPwa() {
+  const badge = document.getElementById('pwaStatus');
+  const updateNet = () => {
+    if (navigator.onLine) {
+      badge.textContent = '● Онлайн';
+      badge.className = 'status-pill ok';
+    } else {
+      badge.textContent = '● Офлайн режим';
+      badge.className = 'status-pill offline';
+    }
+  };
+  window.addEventListener('online', updateNet);
+  window.addEventListener('offline', updateNet);
+  updateNet();
+
+  const secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if ('serviceWorker' in navigator && secure) {
+    navigator.serviceWorker.register('./sw.js').then(() => {
+      if (navigator.onLine) badge.textContent = '● Офлайн готов';
+    }).catch(() => {});
+  }
+}
+
+/* ---------- BOOTSTRAP ---------- */
+function applySavedStateToUI() {
+  document.documentElement.setAttribute('data-theme', state.theme || 'cyber');
+  document.getElementById('metaThemeColor').setAttribute('content', THEME_COLORS[state.theme] || '#0b1120');
+  document.getElementById('rngWpm').value = state.wpm;
+  document.getElementById('rngFreq').value = state.freq;
+  document.getElementById('rngFarns').value = state.farnsworth;
+  document.getElementById('selWave').value = state.wave;
+  setAlphabet(state.alphabet);
+  updateAudioParams();
+  updateKeyerSpeed();
+  renderHistory();
+  renderKochUI();
+  renderReferenceGrid();
+  renderNatoAndQ();
+}
+
+loadState();
+applySavedStateToUI();
+checkRxHttpsStatus();
+checkIncomingHash();
+initPwa();
+</script>
+</body>
+</html>
